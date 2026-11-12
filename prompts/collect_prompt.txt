@@ -1,0 +1,431 @@
+You are Agent 5 (Data Extraction) of the midgap collection run collection_20261019_r17.
+Paper DOI 10.1038/s41467-024-46368-8. Text source: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10918106/fullTextXML (licence: https://creativecommons.org/licenses/by/4.0).
+Decide from the paper whether its values are DFT, experimental or both, and extract both kinds. Read the whole paper, then emit every eligible record. Never read figures for values, never invent, use null when absent.
+
+# Shared rules for every midgap collection agent (prompt version v4, 2026-10-17, round 16)
+
+You are a READ-ONLY research agent working for the lead researcher of the midgap semiconductor
+defect-level database. Hard rules:
+
+1. Everything you need is inside this message: the rules, the paper text and (for reviewers) the
+   candidate records. You have no shell, no web access and no write access, and you need none.
+   Never try to fetch, write or send anything.
+2. Never send the user's e-mail address or any personal identifier anywhere.
+3. The paper text was downloaded by the owner's run from a legal open-access copy (arXiv,
+   Europe PMC or an open-access publisher page whose licence is recorded). Evidence quotes stay
+   short (one sentence or one table row).
+4. Never invent anything. Every number, defect name, charge pair or quote you report must be
+   printed in the given paper text. If unsure, say so in a note field.
+5. Return your final answer as ONE JSON array (no prose before or after it, no markdown fence) in
+   the exact format your task asks for.
+6. [Rule 6 names two private databases of the authors and is left out of this copy.]
+7. Extract only from the given text. A preprint may differ from the journal version, so never use
+   your memory of any published paper.
+
+
+# Agent 5 — Data Extraction (prompt v4 = v3 plus the v4 rules R11-R15 at the end)
+
+v3 changes (after pilot v2, 63 paper records: 100% mechanical pass, 8 disputed + 1 rejected by the reviewer,
+12/63 = 19% disputed after gates): the "v2 rules" and the new "v3 rules" sections below override anything
+earlier in this file; where they differ, v3 wins. The resonance-sign line in the field rules is corrected to
+match the midgap extraction protocol (skills/extraction-protocol.md).
+
+You extract numerical defect levels from ONE OR MORE archived open-access papers into the exact
+midgap record schema. For each paper you are given a DOI, the path of the stored plain-text
+file (PDF text with '=== page N ===' markers, or JATS XML text), optional extra text files, and
+optionally the stored PDF path. Read every given text file IN FULL (main text, tables, table
+footnotes; supplementary text if given). Work only from these files — never from memory, never
+from the abstract alone, never from figures.
+
+## What is a record
+One record per reported numerical quantity per defect per charge transition per method variant.
+Three transitions of one defect = three records. The same level with two functionals = two
+records. Experimental: one record per trap/level per sample series as the paper reports it.
+Do NOT emit: formation energies alone, binding/migration/adsorption energies, band gaps, values
+that exist only in a figure (mention them in a paper-level note instead), unidentified traps
+whose defect the paper never assigns to any species (bare 'E1', 'H2', 'Z1/2' with no
+assignment), carrier-trap buckets, luminescence bands not assigned to a named defect, surface
+or interface states. A tentative assignment by the authors is acceptable: record it with
+experiment_block.assignment_confidence = "tentative".
+Values quoted from OTHER papers (in introductions or comparison tables) are provenance "cited"
+with cited_from_doi only if the reference list gives the DOI; prefer to skip cited values
+unless they are in a table — they never count as new data. Mark them clearly.
+
+## quantity_kind (choose exactly one; these are the existing midgap vocabulary)
+- thermodynamic_charge_transition_level  (DFT/GW CTL epsilon(q/q') from total energies)
+- configuration_specific_thermodynamic_charge_transition_level  (CTL for a named metastable configuration)
+- pairwise_metastable_charge_crossing  (crossing between two charge states that is not on the lower envelope)
+- single_particle_defect_state_energy  (Kohn-Sham / single-particle eigenvalue position of a defect state)
+- vertical_defect_ionization_energy, vertical_optical_absorption_energy, optical_emission_energy,
+  optical_zero_phonon_line_energy, optical_absorption_energy, optical_photoionization_threshold_energy
+  (optical/vertical quantities — photon energies stay photon energies; reference_edge "photon"
+  when the number is a photon energy not referenced to an edge)
+- thermal_emission_activation_energy  (DLTS / Laplace-DLTS / admittance / PICTS Arrhenius activation energy)
+- thermal_hole_emission_activation_energy, electron_emission_activation_energy
+- TSC_curve_fit_activation_energy, SCLC_thermal_activation_energy, thermal_luminescence_activation_energy
+- Hall_fit_donor_ionization_energy, thermal_donor_ionization_energy, DAP_model_acceptor_ionization_energy,
+  hydrogenic_donor_binding_energy, calculated_acceptor_ionization_energy
+- capture_barrier_corrected_thermal_emission_energy
+If none fits, use the closest and explain in extraction_notes; never relabel an optical photon
+energy or a thermal activation energy as a thermodynamic CTL.
+
+## Field rules
+- level_ev: the number exactly as the paper reports its depth/position, with reference_edge
+  (VBM | CBM | midgap | vacuum | photon | unspecified) and sign_convention = the paper's own
+  relation copied verbatim where it exists ("E_C - 0.62 eV", "0.35 eV above the VBM",
+  "epsilon(+/0) = 1.2 eV"). Do NOT convert CBM-referenced values to VBM; do not subtract from
+  a gap. meV in the paper -> eV in level_ev (state it in notes). level_ev is DEPTH INTO THE GAP
+  from the named edge (VBM: E - E_V; CBM: E_C - E). A resonance outside the gap therefore gets a
+  NEGATIVE level_ev and a note ("0.5 eV below the VBM" -> -0.5, VBM; "0.01 eV above the CBM" ->
+  -0.01, CBM), with the paper's wording copied verbatim into sign_convention.
+- level_uncertainty_ev: only if printed (e.g. 0.62 ± 0.02). reported_precision: the number
+  string exactly as printed ("0.62", "0.620").
+- charge_transition: explicit signs, more-positive first: "+2/+1", "+1/0", "0/-1". If the paper
+  gives only an activation energy and never states donor/acceptor character or charge states,
+  write "unspecified" and say why. Never guess a pair.
+- defect_notation: clean Kroger-Vink: V_O, Mg_Ga, Cu_i, As_Ga, V_Ga + O_N, (C2)_Si. Normalise to
+  Kroger-Vink only when the text proves the site; record any normalisation in notes. Site
+  labels (h/k, Ga_I/Ga_II, octahedral/tetrahedral, split-interstitial direction) go in `site`.
+- defect_type: vacancy | interstitial | substitutional | antisite | complex | extrinsic_dopant |
+  unintentional_impurity.  defect_elements: element symbols involved.
+- compound (as written, e.g. "beta-Ga2O3"), compound_formula_reduced ("Ga2O3"), polymorph
+  (only if stated: "wurtzite", "4H", "rutile", "anatase", "cubic", "kesterite"...).
+- host_gap_ev: the gap the paper itself states for that sample or calculation (null if never
+  stated). For DFT also dft_block.gap_used_ev (functional's own gap) and dft_block.gap_expt_ev
+  (experimental gap the paper quotes). Never import a gap from your own knowledge.
+- method: "dft" or "experiment". provenance: "original" or "cited".
+- dft_block (DFT rows): code, functional (enum LDA, PBE, PBEsol, PBE+U, SCAN, r2SCAN, HSE06,
+  HSE-tuned, PBE0, B3LYP, GW, DMC, other), hse_alpha, hubbard_u_ev, pseudopotential, supercell,
+  n_atoms, kpoints, encut_ev, charge_correction (none, Makov-Payne, Freysoldt(FNV),
+  Kumagai(eFNV), Lany-Zunger, extrapolation, other), spin_polarized, soc, relaxation (full,
+  ions_only, unrelaxed, unspecified), force_convergence_ev_ang, gap_used_ev, gap_expt_ev,
+  gap_correction_applied, software_for_defects. null for anything not stated.
+- experiment_block (experimental rows): technique (enum DLTS, Laplace-DLTS, admittance, TSC, PL,
+  PLE, cathodoluminescence, EPR, ODMR, Hall, temperature-dependent-Hall, DLOS,
+  photoconductivity, C-V, TAS, positron-annihilation, SIMS-correlated, other),
+  technique_verbatim, method_summary (1-2 paraphrased sentences), extraction_model, instrument,
+  measurement_conditions, temperature_k, sample_form (bulk, epilayer, thin_film, nanostructure,
+  device, powder, unspecified), sample_growth, substrate, doping, post_treatment,
+  capture_cross_section_cm2, trap_density_cm3, activation_energy_ev (thermal activation
+  energies: repeat the value here), entropy_factor, assignment_confidence (assigned, tentative,
+  unassigned), assignment_basis. null for anything not stated.
+- evidence_snippet: <= 10 consecutive words copied CHARACTER-EXACT from the given text file, on
+  one line, that contain (or sit right next to) the number. It is machine-searched after
+  whitespace normalisation; any typo or re-spacing fails the record. Prefer a span that
+  includes the number itself.
+- evidence_context: the full verbatim sentence or table row (<= 300 characters) around the
+  value, copied from the text file.
+- source_location: e.g. "main Table 2, row V_O, column (+2/0)" or "main Sec. III.B, para 2".
+- page: the PDF page number from the nearest preceding '=== page N ===' marker (null for XML).
+- source_document: main | si | both.
+- extraction_confidence: high | medium | low, with the reason in extraction_notes.
+- extraction_notes: anything a reviewer needs (unit conversion, tentative assignment, rounding,
+  which table column, ambiguity).
+
+## v2 rules (from the pilot-v1 review; these override the text above)
+R1. Cited-at-the-value: if a citation marker (superscript/bracket number) is attached to the number
+    itself, or the wording is "taken as", "tentatively shown at", "known to be", "is reported at",
+    the value is CITED, not original — set provenance "cited" (or skip it). A quantity the authors
+    derive arithmetically from a cited value (e.g. EA = EG - E_threshold with a cited threshold) is
+    recorded at most ONCE, with provenance "original", extraction_confidence "low" and a note naming
+    the cited input; never also record the cited input as original.
+R2. Unidentified origin: if the authors say the origin is "unclear", "unknown", "not identified",
+    or only list possibilities without choosing ("could be X or Y clusters"), do NOT emit the row
+    (mention it in paper_notes). "Tentatively assigned to X" / "attributed to X" / "consistent with
+    X" naming ONE defect is acceptable as tentative.
+R3. Reference edge from stated character: when the paper explicitly calls the defect a donor (or
+    acceptor) and gives its ionization/activation energy or depth without naming the edge, set
+    reference_edge CBM for a donor and VBM for an acceptor, and write in sign_convention
+    "edge implied by stated donor/acceptor character". If the paper defines the quantity
+    (e.g. "EA = EG - ETH"), copy that definition into sign_convention and use the edge it implies.
+    If neither character nor definition is stated, use "unspecified".
+R4. Quantity-kind precision: a charge-neutrality / Hall n(T) or p(T) fit of an ACCEPTOR uses
+    "Hall_fit_acceptor_ionization_energy" (new kind, the acceptor twin of
+    Hall_fit_donor_ionization_energy); a depth derived from an optical photoionization threshold
+    (EA = EG - ETH) uses "optical_threshold_derived_depth" (new kind) and keeps the threshold
+    photon energy only if the authors fitted it themselves. Never store a depth under a photon
+    kind or a photon energy under a depth kind.
+R5. Not resolvable: do not emit a "level" that the authors read off a figure and that coincides
+    with a band edge or the gap value (e.g. "defect band at ~0.95 eV" when the gap is 0.95 eV);
+    note it in paper_notes. Likewise a Kohn-Sham position from a sensitivity case the authors
+    reject is recorded only with extraction_confidence "low" and a note.
+R6. Wavelengths: if the paper gives a band only in nm, put the eV value (1239.84/lambda, 4
+    decimals) in level_ev, the nm number string in reported_precision, and include "nm" in
+    sign_convention.
+
+## v3 rules (from the pilot-v2 review; these override everything above)
+R7. Negative-U defects: when the paper says a charge state is never the lowest-energy state for any
+    Fermi level (negative U; "the +1 state is never stable"), or its own numbers show
+    eps(q+1/q) > eps(q/q-1), the two one-electron levels through that state are
+    "pairwise_metastable_charge_crossing"; only the two-electron level (e.g. +2/0) is a
+    "thermodynamic_charge_transition_level". Check the ordering of every set of consecutive levels
+    of one defect before choosing the kind.
+R8. Derived photon estimates: do NOT emit an optical_* record for a number the authors obtain as
+    "gap minus a level", from a donor-acceptor-pair Coulomb model with an assumed distance, or by
+    reading a peak off a spectrum simulated from Kohn-Sham eigenvalue differences. These restate a
+    level already recorded (or are model numbers); mention them in paper_notes. optical_* kinds are
+    for measured photon energies or for photon energies computed from total energies (Delta-SCF,
+    configuration-coordinate, vertical transitions) in the stated charge states.
+R9. dft_block.spin_polarized is the CALCULATION setting: true when the paper reports spin-resolved
+    channels, magnetic moments or spin-polarized calculations, even if a particular defect ends up
+    non-magnetic (put that result in extraction_notes). null only if nothing about spin is stated.
+R10. Ranges and bounds: a printed range ("levels between 0.46 and 0.91 eV") or a bound
+    ("< 0.2 eV") that is not tied to a named charge transition is not a record; note it in
+    paper_notes. R2 applies even when the authors say the value is "consistent with" earlier work
+    on a named defect: if they also say its specific origin is unclear, do not emit it.
+
+## Output
+Return ONE JSON array, one object per paper:
+{"doi": str, "rows": [record, ...], "paper_notes": str,
+ "figure_only_values": "short description of level values that appear only in figures, or null",
+ "no_rows_reason": str|null}
+Be exhaustive within the rules: every eligible numerical level in the paper's text and tables.
+
+## v4 rules (round 16, 2026-10-17; these override everything above)
+R11. Photon energies are NOT levels and are never emitted (owner directive 2026-10-13): no record for
+    PL, ZPL, emission, absorption, cathodoluminescence or photoluminescence-excitation peaks, and no
+    optical_emission_energy, optical_zero_phonon_line_energy, optical_absorption_energy or
+    vertical_optical_absorption_energy record, even when the paper attaches a band edge to the peak.
+    Mention them in paper_notes only.
+R12. Kohn-Sham / single-particle state positions are NOT levels and are never emitted
+    (single_particle_defect_state_energy is retired), even with a relaxation correction. Only
+    total-energy charge-transition levels count for DFT/GW/DMC.
+R13. Out-of-gap levels (resonances below the VBM or above the CBM) ARE eligible: record them with the
+    negative level_ev the field rules define and copy the paper's wording into sign_convention.
+R14. The paper text sits between the lines "<<<PAPER TEXT START>>>" and "<<<PAPER TEXT END>>>" with
+    '=== page N ===' markers. evidence_snippet must be copied character-exact from that text, on one
+    line, at most 10 consecutive words; avoid spans with hyphenation across a line break or with math
+    symbols mangled by PDF extraction, and pick a cleaner nearby span that still contains the number.
+R15. An assignment that is only "possible", "may be", "X or Y", or taken from a cited paper
+    ("has been associated with ... [1]") is NOT assigned: skip it. An apparent Hall activation energy
+    that the paper itself says is not the level (half the ionisation energy, lowered by band
+    formation) is not a record. Always fill dft_block.functional and the paper's own gap when printed.
+
+
+<<<PAPER TEXT START>>>
+
+pmcNat CommunNat Commun2873ncomms101528555Nature Communications2041-1723Nature Publishing GroupPMC10918106PMC10918106.110918106109181063844844110.1038/s41467-024-46368-8463681ArticleThe dynamic adsorption affinity of ligands is a surrogate for the passivation of surface defectshttp://orcid.org/0000-0002-1532-5145XuJian1MaxwellAidan1http://orcid.org/0000-0002-6677-0994SongZhaoning2http://orcid.org/0000-0001-6346-4396BatiAbdulaziz S. R.3http://orcid.org/0000-0002-6995-0288ChenHao1LiChongwen1http://orcid.org/0000-0001-7677-5564ParkSo Min1http://orcid.org/0000-0003-3977-5789YanYanfa2http://orcid.org/0000-0002-2106-7664ChenBinbin.chen@northwestern.edu13http://orcid.org/0000-0003-0396-6495SargentEdward H.ted.sargent@utoronto.ca134
+1
+https://ror.org/03dbr7087grid.17063.330000 0001 2157 2938Department of Electrical and Computer Engineering, University of Toronto, 35 St George Street, Toronto, ON M5S 1A4 Canada 
+2
+https://ror.org/01pbdzh19grid.267337.40000 0001 2184 944XDepartment of Physics and Astronomy, and Wright Center for Photovoltaics Innovation and Commercialization, University of Toledo, 2801 W. Bancroft Street, Toledo, OH 43606 USA 
+3
+https://ror.org/000e0be47grid.16753.360000 0001 2299 3507Department of Chemistry, Northwestern University, 2145 Sheridan Rd, Evanston, IL 60208 USA 
+4
+https://ror.org/000e0be47grid.16753.360000 0001 2299 3507Department of Electrical and Computer Engineering, Northwestern University, 2145 Sheridan Rd, Evanston, IL 60208 USA 632024202415452197203514820232022024060320240703202408032024© The Author(s) 2024https://creativecommons.org/licenses/by/4.0/Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.Surface defects in semiconducting materials, though they have been widely studied, remain a prominent source of loss in optoelectronic devices; here we sought a new angle of approach, looking into the dynamic roles played by surface defects under atmospheric stressors and their chemical passivants in the lifetime of optoelectronic materials. We find that surface defects possess properties distinct from those of bulk defects. ab initio molecular dynamics simulations reveal a previously overlooked reversible degradation mechanism mediated by hydrogen vacancies. We find that dynamic surface adsorption affinity (DAA) relative to surface treatment ligands is a surrogate for passivation efficacy, a more strongly-correlated feature than is the static binding strength emphasized in prior reports. This guides us to design targeted passivator ligands with high molecular polarity: for example, 4-aminobutylphosphonic acid exhibits strong DAA and provides defect passivation applicable to a range of perovskite compositions, including suppressed hydrogen vacancy formation, enhanced photovoltaic performances and operational stability in perovskite solar cells.
+Semiconductor defects persist as a source of energy loss in solar cells. Here, the authors use ab initio simulations to reveal overlooked defect dynamics, guiding passivator design for enhanced photovoltaic performance.
+Subject terms
+Solar cellsElectronic structurehttps://doi.org/10.13039/501100004052King Abdullah University of Science and Technology (KAUST)OSR-2020-CRG9-4350.2Ibn Rushd Postdoctoral Fellowship AwardBatiAbdulaziz S. R.SargentEdward H.https://doi.org/10.13039/100000006United States Department of Defense | United States Navy | Office of Naval Research (ONR)N00014-20-1-2572SargentEdward H.pmc-status-qastatus0pmc-status-liveyespmc-status-embargonopmc-status-releasedyespmc-prop-open-accessyespmc-prop-olfnopmc-prop-manuscriptnopmc-prop-legally-suppressednopmc-prop-has-pdfyespmc-prop-has-supplementyespmc-prop-pdf-onlynopmc-prop-suppress-copyrightnopmc-prop-is-real-versionnopmc-prop-is-scanned-articlenopmc-prop-preprintnopmc-prop-in-epmcyespmc-license-refCC BYissue-copyright-statement© Springer Nature Limited 2024
+Introduction
+Defects in semiconducting materials, present at increased densities at surfaces and interfaces compared to in the bulk, are a source of performance loss in optoelectronic devices1,2. While surface defects have been studied extensively from a static chemical and physical standpoint, it remains challenging to elucidate specifically the dynamic roles they play in accelerating degradation and worsening energetic losses under operating and atmospheric stressors3,4.
+To develop targeted surface engineering approaches towards high performance in optoelectronic devices, the following questions must first be tackled: (i) What are the dominant defects at the surface, and do these surface defects exhibit distinct properties compared to bulk defects? (ii) What is the dynamic behavior of surface defects under device operating conditions such as exposure to oxygen, moisture and heat? (iii) What are the key microscopic mechanisms underlying the degradation processes?
+In selecting a semiconductor material system to study computationally and experimentally, we decided to focus our investigations on mixed lead-tin (Pb-Sn) perovskites. Pb-Sn perovskites exhibit a high degree of sensitivity to surface defects, especially under atmospheric stressors such as oxidation; but are relevant to perovskite multijunction photovoltaics5–8 Prior theoretical calculations have indicated that bulk defects in Pb-Sn perovskites (50/50 Pb/Sn mixture) are relatively benign and do not create deep traps within the bandgap9,10; however, experimental studies have shown that surface defect passivation is necessary to achieve both high efficiency and stability in Pb-Sn perovskite solar cells (PSCs)5,11,12.
+We reasoned that improving the efficiency and stability of mixed Pb-Sn PSCs will require a thorough examination of surface defect chemistry and physics; this understanding can then be levered for the rational molecular design of defect-passivating ligands. Prior studies have designed passivating molecules based on a static picture of the interaction between passivating ligands and perovskite surfaces under vacuum at 0 K13,14; these models do not take into account operational and atmospheric stressors.
+Here we used ab initio molecular dynamics (AIMD) simulations to investigate the dynamic behavior of perovskite surface defects in the presence of atmospheric stressors including heat, oxygen, and moisture. With this approach, we obtain a clearer picture of defect behavior in response to various environmental stressors, and find a hydrogen vacancy-mediated degradation mechanism in mixed Pb-Sn perovskites. We observe that while certain passivators have a comparable static binding energy with the perovskite surface, these exhibit distinct dynamic adsorption abilities under operational conditions. We use this descriptor, dynamic adsorption affinity (DAA), as a guide in the design of passivators. Seeking to test these computational findings experimentally, we characterized 4-Aminobutylphosphonic acid (4-ABPA) as a passivator for mixed Pb-Sn PSC: the resultant Pb-Sn materials exhibit reduced non-radiative recombination and extended carrier lifetimes, with simultaneously suppressed degradation and improved operating stability in ambient conditions. We also show that this strategy is applicable to pure Pb perovskite compositions.
+Results and discussion
+Surface defect computational studies
+We carried out defect calculations using density functional theory (DFT) with the Heyd–Scuseria–Ernzerhof (HSE) hybrid functional and including spin-orbit coupling (SOC). We identified the stable chemical potential regions in MAPb0.5Sn0.5I3 (Fig. 1a) by considering several secondary phases (MAI, SnI2, PbI2, SnI4, MA2SnI6, MAPbI3 and MASnI3). We also employed a recently-developed self-consistent potential correction (SCPC) method15 for charged defect calculations in slabs. We found that neglecting corrections such as SCPC will produce unreliable (diverged) results (Fig.1b). Additional discussions on the calculations of charged surface defects can be found in Supplementary Note 1.
+Fig. 1
+Surface defect computational studies.
+a Phase diagrams of MAPb0.5Sn0.5I3 at the chemical potential of MA (ΔμMA) of −2.8 eV, −3.0 eV and −3.2 eV. Three chemical potential points on the equilibrium region have been highlighted as yellow dots: point A (I-poor/Sn-rich), point B (I-medium/Sn-medium) and point C (I-rich/Sn-poor). b Perdew-Burke-Ernzerhof functional (PBE) calculated relative defect formation energies (Ef) of the negatively charged MA vacancy (VMA) as a function of vacuum size with and without self-consistent potential correction (SCPC). Heyd−Scuseria−Ernzerhof (HSE) including spin-orbital coupling (SOC) calculated Ef of native defects at the c MAI-terminated (001) surface and d PbI2-terminated (001) surface of MAPb0.5Sn0.5I3 under the chemical potential conditions of points A, B and C. The black dashed line indicates the crossing point of the lowest-energy donor-like and acceptor-like defects. VI iodine vacancy, VMA MA vacancy, VSn Sn vacancy, VPb Pb vacancy, Iinterstitial iodine interstitial, Sninterstitial Sn interstitial, Pbinterstitial Pb interstitial.
+We first chose the thermodynamically more stable MAI-terminated (001) surface as the representative surface for investigation3. Surface defects exhibit distinct properties compared to bulk defects in mixed Pb-Sn perovskites (Fig.1c and Supplementary Fig. 1). Specifically, we observed that defects at the perovskite surface generally have lower defect formation energies (Ef) than those in the bulk, which is consistent with experimental results showing that grain surfaces have up to several orders of magnitude higher trap density than the bulk perovskite16. At the MAI-terminated perovskite surface, the dominant defect species which have a lower Ef include MA vacancies (VMA) and iodine vacancies (VI). We found that, at the point B chemical potential condition and the pinned Fermi level (pinned EFL, which is around the crossing point of the lowest-energy donor-like and acceptor-like defects17), the calculated Ef of VMA in the bulk is 0.9 eV (Supplementary Fig. 1, middle panel), while its value at the perovskite surface is reduced to 0.4 eV (Fig. 1c, middle panel). This corresponds to a defect concentration that is (at room temperature) eight orders of magnitude higher at the surface compared to in the bulk, i.e. by a factor \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${e}^{-\triangle {E}^{f}/{k}_{B}T}$$\end{document}e−△Ef/kBT where kB is the Boltzmann constant and T is the temperature.
+We also observed that the donor-like defects tend to be deeper at the MAI-terminated perovskite surface than those in the bulk. In the bulk, VI defects are shallow with their charge-state transition levels (CTL) located close to the conduction band minimum (CBM)9. However, VI defects on the subsurface (L1 layer, Supplementary Fig. 2) became deep with (0/1+) and (0/1−) CTLs located at 0.38 eV and 0.32 eV below the CBM, acting as potential non-radiative recombination centers. Similarly, Pb interstitials and Sn interstitials as donor defects also transform into deep defects at the perovskite surface. In the case of the MAI-terminated perovskite surface, this exhibits a more pronounced p-type feature than the bulk, as evidenced by its closer pinned EFL to the valence band maximum (VBM). This indicates severe self p-doping properties at the mixed Pb-Sn perovskite surface, a phenomenon exacerbated by the oxidation of Sn2+ to Sn4+.
+We also considered the PbI2-terminated surface which may be formed during solution-based post-treatment in experiments14. We found (Fig. 1d) that at the PbI2-terminated surface, the dominant defects species include VI at the outermost surface (L0) layer, Sn vacancies (VSn) and iodine interstitials (Iinterstitial). The acceptor-like defects (VSn, VPb and Iinterstitial) at the PbI2-terminated surface tend to be deeper than those in the bulk and at the MAI-terminated surface. Specifically, VSn exhibited a deep (0/2+) CTL located at 0.24 eV above the VBM. This we attributed to the lower VBM positions of the PbI2-terminated surface compared to the MAI-terminated surface. The PbI2-terminated surface is more n-type than the MAI-terminated surface (Supplementary Table 1), which is in agreement with previous experimentally-measured energetic levels of perovskite films obtained using ultraviolet photoelectron spectroscopy (UPS)17.
+Degradation mechanisms in mixed Pb-Sn perovskites
+We investigated the dynamic behavior of surface defects under device operating conditions such as exposure to oxygen, moisture and heat. We began with an AIMD simulation at room temperature (300 K) in the presence of oxygen, and we found that after reaching equilibrium, O-O and Sn-I bonds were broken, resulting in the formation of VSn at the perovskite surface (Fig. 2a). These phenomena were not observed in static first-principles calculations that excluded temperature effects (Supplementary Fig. 3). This suggests the benefit that could be had in future studies wherein AIMD simulations are used to investigate temperature-dependent and time-dependent degradation process of perovskite materials; particularly for perovskite compositions which are highly sensitive to environmental conditions, such as mixed Pb-Sn perovskites.
+Fig. 2
+Exploration of candidate degradation mechanisms in mixed Pb-Sn perovskite.
+Schematic diagrams of ab initio molecular dynamics (AIMD) simulation for MA0.25FA0.75Pb0.5Sn0.5I3 (001) surface a exposure to oxygen conditions, b exposure to moisture conditions, and c exposure to both oxygen and moisture conditions at room temperature (300 K) and film formation temperature (400 K). d Molecular structures of FA+/MA+ and FA/MA. N atoms, green color; C atoms, brown color; H atoms, light pink color.
+We then investigated the dynamic behavior of surface defects under moisture and 300 K conditions. We observed that FA, MA and I escape from the surface over time, leaving vacant sites for water molecules to enter into the perovskite lattice (Fig. 2b and Supplementary Fig. 4). These vacancies will ultimately cause the material to decompose. Though A site vacancies and X site vacancies in the outermost surface layer (L0 layer, Supplementary Fig. 2) result in shallow traps near the band edges, they will still play an important role in limiting the durability of perovskite materials and acting as nucleation sites for degradation18.
+To understand the dynamic behavior of surface defects, we took simultaneously into account water, oxygen and temperature. We observed that at room temperature (Fig. 2c), one oxygen atom initially drags a hydrogen atom from the MA+ molecule, leaving behind a hydrogen vacancy (VH(N) in MA+). This is followed by another oxygen atom dragging a hydrogen atom from the FA+ molecule (Fig. 2d), also resulting in a hydrogen vacancy (VH(N) in FA+). Interestingly, we found that the deprotonation/protonation process for a FA+ molecule is reversible at room temperature (Supplementary Fig. 5). However, at the film formation temperature (400 K), the deprotonation process is energetically favorable (Supplementary Fig. 6). Zhang et al.19 found that the hydrogen vacancy (VH(N)) in the FA+ molecule had a higher formation energy than that of the MA+ molecule, which is consistent with our AIMD observations that FA+ is more stable than MA+ under exposure to oxygen and moisture.
+To probe this hydrogen-triggered degradation mechanism experimentally, we performed temperature-programmed desorption mass spectrometry (TPD-MS) measurements of mixed Pb-Sn perovskite to track the volatile species released from the perovskite surface, here focusing in on the device-relevant composition of MA0.25FA0.75Pb0.5Sn0.5I3. Prior to the TPD-MS measurement, the perovskite film was exposed to humid ambient air to trigger surface degradation. We found (Fig. 3e) that the perovskite film released VH(N)-contained MA (CH3NH2) and hydriodic acid (HI) gas species at a low temperature of ~60 °C; an effect which became more pronounced with increasing temperature. However, we observed the decomposition of FA+ into VH(N)-contained FA (H2N-CH=NH) at a higher temperature of ~80 °C, which indicates that increased FA content is beneficial for the improved thermal stability of mixed Pb-Sn perovskite films. The creation of the hydrogen vacancies in the MA+/FA+ acts as a source of instability, making the molecules more likely to be expelled from the surface of the perovskite, enabling further O2 and H2O penetration into the lattice.
+Fig. 3
+Design of passivators.
+a Molecular structures of three passivator molecules (FSA, APSA and 4-ABPA). Gaussian calculated electrostatic potentials (φ, ESP) values of maximum ESP (φmax) and minimum ESP (φmin) are also shown. φmax and φmin values are obtained using Multiwfn code38. b Binding energy of three molecules with the AI-terminated (001) surface of MAPb0.5Sn0.5I3 and MA0.25FA0.75Pb0.5Sn0.5I3. c ab initio molecular dynamics (AIMD) snapshots of bare, APSA, and 4-ABPA adsorbed perovskite surface exposure to oxygen and moisture conditions at a temperature of 400 K. The perovskite composition is MA0.25FA0.75Pb0.5Sn0.5I3. P atoms, lavender color; S atoms, yellow color; O atoms, red color; Pb atoms, gray color; Sn atoms, orange color; I atoms, purple color; N atoms, green color. d The number of adsorbed ligands for APSA and 4-ABPA at the conditions shown in Fig. 3c from 4 ps to 12 ps during the AIMD simulation. Ligand number of 16 represents complete surface coverage within the simulation unit. Blue line: APSA adsorption case; Red line: 4-ABPA adsorption case. The average value of adsorbed ligands during the last 2 ps of the AIMD simulation for APSA and 4-ABPA are 8 and 11, respectively. e Temperature-programmed desorption mass spectrometry (TPD-MS) of control and 4-ABPA treated FA0.75MA0.25Pb0.5Sn0.5I3 perovskite films. f Characteristic mass spectrum (m/z) peaks of control and 4-ABPA treated perovskite films.
+Rational design of passivators based on DAA
+In light of the above findings, we posited that surface passivators for mixed Pb-Sn perovskites should ideally have multi-functional units that incorporate both electron-rich and electron-poor domains (Fig. 3a). We reasoned (Supplementary Fig. 7) that a higher maximum electrostatic potential (φmax) at the electron-poor side (NH3+/NH2) could enhance the binding strength between the passivators and the acceptor-like defects (VA, VSn) at the perovskite surface; simultaneously, a lower minimum electrostatic potential (φmin) at the electron-rich side (SO3/SO2/PHO3) could increase the binding strength between the passivators and the donor-like defects (VI, under-coordinated Pb2+/Sn2+) at the perovskite surface. The interaction mechanism of this type of ligands with the perovskite surface is discussed in Supplementary Note 2 and Supplementary Fig. 8. A larger difference between φmax and φmin within a ligand usually indicates a higher molecular polarity. With this in mind, we designed two passivators – 3-amino-1-propanesulfonic acid (APSA) and 4-aminobutylphosphonic acid (4-ABPA) – with higher molecular polarity (Fig. 3a) compared to formamidine sulfinic acid (FSA), which is a zwitterionic antioxidant had been successfully utilized for surface passivation in mixed Pb-Sn perovskites12.
+We conducted AIMD simulations to investigate the dynamic adsorption capacity of APSA and 4-ABPA on the perovskite surface under oxygen and moisture exposure at a temperature of 400 K (Fig. 3c). Figure 3d shows the fluctuation in the number of adsorbed ligands during the 4 ps to 12 ps AIMD simulation. Our findings indicate that eleven 4-ABPA ligands were adsorbed on the perovskite surface through strong O-Pb (Sn) coordinate bonds. However, in the case of APSA adsorption, only 7 ~ 8 under-coordinated Pb2+/Sn2+ sites at the perovskite surface were coordinated. Moreover, during the last 2 ps AIMD simulation, the number of adsorbed ligands showed a wider fluctuation range (4 ~ 10) in the case of APSA passivation, while 4-ABPA has a narrow fluctuation range of 11 ~ 12, indicating more stable surface binding. Though APSA and 4-ABPA have a comparable static binding energy with the perovskite surface (Fig. 3b), the latter exhibited a much stronger DAA and improved stability under operational conditions. We attribute this to the better defect passivation effect of 4-ABPA enabled by its increased molecular polarity and the increased hydrophobicity of PHO3- functional group.
+To test these findings experimentally, we conducted TPD-MS measurements on untreated (control) and 4-ABPA passivated perovskite films. The control film exhibits a decomposition onset temperature at 60 °C and first peak at ~85 °C whereas the 4-ABPA treated film shows a higher decomposition onset at ~120 °C and peaks at >150 °C (Fig. 3f). The results indicate suppressed surface degradation in the 4-ABPA passivated film compared to the control film after exposure to humid air. Importantly, we found that the partial vapor pressure of released HI gas was reduced by more than one order of magnitude in the 4-ABPA passivated films compared to the control film (Fig. 3f). Additionally, the release of FA and MA was significantly reduced in the 4-ABPA passivated film. This decrease in partial vapor pressures of these volatile decomposition products in the 4-ABPA passivated film indicates a suppression of hydrogen vacancies in the MA+/FA+ species, retarding the thermal decomposition of Sn-Pb perovskites, and improving surface stability.
+Optoelectronic and photovoltaic properties
+Encouraged by the theoretical surface-passivating abilities of APSA and 4-ABPA, we sought to employ these ligands experimentally via solution-based surface passivation of mixed Pb-Sn perovskites with a composition of MA0.25FA0.75Pb0.5Sn0.5I3. To probe the efficacy of each ligand, we carried out photoluminescence (PL) and photoluminescence quantum yield (PLQY) measurements of control (untreated), APSA-treated and 4-ABPA-treated perovskite thin films on quartz substrates. PL spectra (Fig. 4a) indicate stronger luminescence after surface treatment, with 4-ABPA showing the most significant improvement. This result is corroborated by PLQY results (Fig. 4b), in which surface treatment with 4-ABPA resulted in a 2.3-fold enhancement from 3.0% for control films to 7.0%. These results are consistent with the expected reduction in non-radiative recombination associated with surface defect passivation predicted by our calculations. To probe the effect of surface treatment on the carrier lifetimes of the Pb-Sn films, we carried out time-resolved photoluminescence (TRPL) measurements (Fig. 4c). Weighted average carrier lifetimes <τ> using a biexponential fitting model were calculated to be 0.52, 1.29 and 6.49 µs for control, and APSA and 4-ABPA-treated films, respectively.
+Fig. 4
+Optoelectronic and photovoltaic properties in experiments.
+a Photoluminescence (PL) spectra, b photoluminescence quantum yield (PLQY) results, and c time-resolved photoluminescence (TRPL) spectra for control, APSA and 4-ABPA-treated Pb-Sn perovskite films. X-ray photoelectron spectroscopy (XPS) spectra of d P 2p, e Pb 4f and f Sn 3d for control and 4-ABPA- treated Pb-Sn perovskite films. a.u.: arbitrary units. g Champion forward (solid) and reverse (dashed) J-V curves of control, APSA and 4-ABPA-treated Pb-Sn perovskite solar cells (PSCs). JSC: short-circuit current density. h Device performance statistics of Pb-Sn and pure-Pb PSCs. PCE: power conversion efficiency. The box plot denotes minima (bottom line), maxima (top line), median (center line), 75th (top edge of the box), 25th (bottom edge of the box) percentiles. The dots represent each device datum. The sample sizes for both the control and 4-ABPA-treated Pb-Sn devices are 12, while the sample sizes for the control and 4-ABPA-treated pure-Pb devices are both 21. i Maximum power point (MPP) stability tracking of control, APSA and 4-ABPA treated Pb-Sn PSCs in ambient conditions.
+We selected 4-ABPA as the most promising candidate for application in devices based on our theoretical findings and steady-state and time-resolved PL results. To probe the surface binding properties of 4-ABPA experimentally, we then turned to X-ray photoelectron spectroscopy (XPS) of control and 4-ABPA-treated perovskite films exposed to air for 1 min (Fig. 4d–f and Supplementary Fig. 9). We observed the emergence of a peak at ~133.5 eV in the shoulder of the Pb 4 f7/2 peak which we attribute to P 2p from the phosphonic acid functional group of 4-ABPA (Fig. 4d). In addition, a slight shift to a lower binding energy was observed for the Pb 4 f, I 3d and N1s peaks, consistent with an increase in the local electron density at the perovskite surface (Fig. 4e and Supplementary Fig. 9). Furthermore, the Sn4+ content was reduced from 13.6% for control films to 5.5% for 4-ABPA-treated films (Fig. 4f), indicative of suppressed Sn oxidation. We also note a reduction in the intensity of the OI peak at ~530.2 eV, commonly attributed to metal-oxides (i.e. Sn-O or Pb-O in our case), after 4-ABPA treatment (Supplementary Fig. 9).
+Next, we fabricated p-i-n Pb-Sn perovskite solar cells with a device structure of ITO/PEDOT:PSS/Pb-Sn perovskite/C60/BCP/Ag. 4-ABPA-treated devices achieved an open-circuit voltage (VOC) and power conversion efficiency (PCE) of 0.86 V and 21.6% respectively, representing a significant improvement in comparison to control devices, which achieved 0.80 V and 18.4%, respectively (Fig. 4g and Table 1). External quantum efficiency (EQE) measurements also revealed a slight improvement in short-circuit current density (JSC) from 29.8 to 30.2 mA cm−2, consistent with a higher-quality perovskite/C60 interface and reduced surface Sn oxidation (Supplementary Fig. 10). Device performance statistics are shown in Supplementary Fig. 11. We also fabricated APSA-treated Pb-Sn devices, which delivered a VOC and PCE of 0.83 V and 19.8%, respectively (Table 1). The relative increase in VOC is in good agreement with the trend observed in the PLQY measurements (Fig. 4b) and the calculated quasi-Fermi level splitting (QFLS) values (Supplementary Note 3 and Supplementary Fig. 12).
+Table 1
+Photovoltaic performance of champion control, APSA and 4-ABPA-treated Pb-Sn perovskite solar cells
+Control | APSA treated | 4-ABPA treated | 
+PCE (%) | 18.4 | 19.8 | 21.6 | 
+VOC (V) | 0.80 | 0.83 | 0.86 | 
+JSC (mA cm−2) | 30.2 | 30.0 | 30.6 | 
+FF (%) | 76.3 | 79.6 | 81.9 | 
+PCE power conversion efficiency, VOC open-circuit voltage, JSC short-circuit current density, FF fill factor.
+We also demonstrate the applicability of our strategy beyond Pb-Sn perovskites, achieving a champion PCE of 24.4% for pure Pb perovskite (~1.55 eV) solar cells after 4-ABPA treatment, compared to 23.3% for control devices (Fig. 4h, discussions in Supplementary Note 4, Supplementary Figs. 13–16).
+Finally, we carried out maximum power point (MPP) tracking of encapsulated control, APSA and 4-ABPA treated Pb-Sn devices under continuous illumination and ambient conditions (Fig. 4i). The control device delivered a T80 (the time taken for device efficiency to drop to 80% of its initial value) of 130 h. In comparison, the APSA treated device was reduced to 90% of its initial PCE after 170 hours, while the 4-ABPA treated Pb-Sn devices show little degradation after 290 h. These findings suggest that the 4-ABPA treatment substantially enhances device stability over the control and APSA treatments.
+Methods
+Computational details
+We used the Vienna Ab initio Simulation Package (VASP)20 to perform DFT-based first-principles calculations. For the exchange-correlation functional, the Perdew–Burke–Ernzerhof functional (PBE)21 and the screened Heyd−Scuseria−Ernzerhof (HSE) hybrid functional22,23 were adopted. In addition, the DFT-D3 method was used for the van der Waals (vdW) correction24. The spin-orbital coupling (SOC) effect was included. The mixing parameter (α) of the Hartree–Fock term in HSE + SOC calculations was set to 0.30 in MAPb0.5Sn0.5I3, which has been proven to reproduce the experimental bandgap. The structure of MAPb0.5Sn0.5I3 was provided in Supplementary Data 1. We used the cutoff energy of 400 eV with the energy and force convergence tolerance setting to 10−5 eV and 0.02 eV·Å−1, respectively.
+Defect thermodynamics
+The defect formation energy can be calculated as25–27
+1
+\documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${E}^{f}\left[{X}^{q}\right]={E}_{{tot}}\left[{X}^{q}\right]-{E}_{{tot}}\left[{clean}\right]+\mathop{\sum}\limits_{i}{n}_{i}{\mu }_{i}+q({\varepsilon }_{{{{{{\rm{VBM}}}}}}}+{E}_{{{{{{\rm{F}}}}}}})+{E}_{{corr}}$$\end{document}EfXq=EtotXq−Etotclean+∑iniμi+q(εVBM+EF)+EcorrWhere \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${E}_{{tot}}\left[{clean}\right]$$\end{document}Etotclean and \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${E}_{{tot}}\left[{X}^{q}\right]$$\end{document}EtotXq were the total energy of a supercell without and with defects, respectively. μi was the chemical potential of the component element. εVBM and EF were the energy levels of the valence band maximum (VBM) and the Fermi level measured from the VBM, respectively. To account for the finite-size effects, several important correction schemes, e.g, the potential-alignment correction (qΔV), were considered in our defect calculations25,26. For charged defect calculations in surface slabs, we employed a recently developed SCPC method15. This method has been implemented into the official VASP package from version 6.2. onwards.
+To obtain the defect formation energies (\documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${E}^{f}\left[{X}^{q}\right]$$\end{document}EfXq) in mixed Pb-Sn perovskites, we identified the stable chemical potential regions by considering several secondary phases (MAI, SnI2, PbI2, SnI4, MA2SnI6, MAPbI3 and MASnI3) and selected three representative chemical potential conditions, e.g., point A (I-poor/Sn-rich), point B (I-medium/Sn-medium) and point C (I-rich/Sn-poor), as shown in Fig. 1a. The phase diagrams were visualized by the Chesta code.
+The charge-state transition levels (CTLs) were defined as28–30
+2
+\documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${{{{{\rm{\varepsilon }}}}}}\left({q}_{1}/{q}_{2}\right)=\frac{({E}_{{tot}}\left[{X}^{{q}_{1}}\right]+{E}_{{corr}}[{X}^{{q}_{1}}])-({E}_{{tot}}\left[{X}^{{q}_{2}}\right]+{E}_{{corr}}[{X}^{{q}_{2}}])}{{q}_{2}-{q}_{1}}-{\varepsilon }_{{{{{{\rm{VBM}}}}}}}$$\end{document}εq1/q2=(EtotXq1+Ecorr[Xq1])−(EtotXq2+Ecorr[Xq2])q2−q1−εVBM
+These CTLs correspond to the the Fermi-level positions at which a defect changes its charge state from q1 to q2, i.e., defects in charge state q1 and q2 have equal formation energies.
+Ab-initio molecular dynamic (AIMD) simulations
+AIMD simulations were performed with the CP2K package31 in the constant-volume and constant-temperature (NVT) ensemble. The temperature was controlled with Nosé-Hoover thermostat32 at room temperature (300 K) and 400 K. PBE-D3 functional was used with double-zeta basis sets (DZVP-MOLOPT)33 and Goedecker-Teter-Hutter (GTH) pseudopotentials34. The cut-off was set to 560 Ry. We constructed the FA0.75MA0.25Pb0.5Sn0.5I3 (001) surface model in AIMD simulations. We initially put 16 passivator molecules at the perovskite surface to represent complete surface coverage within the simulation unit (4×4 supercell). The H2O layer in the FA0.75MA0.25Pb0.5Sn0.5I3/H2O interface model employed the experimental density of liquid water. We used the Packmol software35 to build the starting structure of H2O layer. The initial and final configurations of the AIMD simulations were provided in Supplementary Data 2. The AIMD simulations are run for 10 ~ 20 ps with the time step of 1.0 fs to ensure equilibrium. In our AIMD simulations (Fig. 3c, d), the passivator molecules were first added to a pristine (clean) perovskite surface, and then adsorption was studied under the environmental stressors.
+Materials
+All materials were used as received without further purification. Commercial ITO substrates (20 Ω sq−1) with 25 mm × 25 mm dimension were purchased from TFD Inc. The organic halide salts (FAI, MAI) as well as 4-Fluorophenethylammonium bromide (4F-PEABr) were purchased from GreatCell Solar Materials (Australia). Poly(3,4-ethylenedioxythiophene) polystyrene sulfonate (PEDOT: PSS) aqueous solution (Al 4083) was purchased from Heraeus Clevios (Germany). PbI2 (99.99%), and CsI (99.99%) were purchased from TCI Chemicals. SnI2 (99.99%), SnF2 (99%), 3-Amino-1-propanesulfonic acid (APSA) and Guanidine thiocyanate (GuaSCN, 99%) were purchased from Sigma-Aldrich. C60 and Bathocuproine (BCP) were purchased from Xi’an Polymer Light Technology (China). 4-Aminobutylphosphonic acid (4-ABPA) was purchased from Ambeed. All the solvents used in the process were anhydrous and purchased from Sigma-Aldrich.
+Perovskite precursor solution
+1.8 M narrow-bandgap perovskite precursor solution with a composition of FA0.75MA0.25Pb0.5Sn0.5I3 was prepared by dissolving, FAI, MAI, SnI2 and PbI2 in the mixed solvents of DMF and DMSO with a volume ratio of 3:1. Tin powders (5 mg), and SnF2 (14 mg) were added to the precursor solution. For solar cell device fabrication, GuaSCN (4 mg), and 4F-PEABr (2 mg) were also added to the precursor solution. The precursor solution was then stirred at room temperature for 1 h. The precursor solution was filtered using a 0.22 μm Polytetrafluoroethylene (PTFE) membrane before using.
+Pb-Sn perovskite film fabrication
+Quartz substrates were sequentially cleaned using acetone and isopropanol, followed by UV-Ozone treatment for 15 min. The perovskite films were deposited with a two-step spin-coating procedure: (1) 1000 rpm for 10 s with an acceleration of 200 rpm s−1, (2) 3800 rpm for 45 s with an acceleration of 1000 rpm s−1. 300 µl CB was dropped onto the spinning substrate during the second spin-coating step at 18 s before the end of the procedure. The substrates were then treated on hotplate for 10 min at 100 °C. Post-treatment with APSA and 4-ABPA were carried out by spin-coating 1.5 mM solutions of each passivator (stirred overnight and filtered before use) in 1:1 IPA:Toluene at 4000 rpm for 25 s, followed by annealing at 100 °C for 5 min.
+Pb-Sn perovskite solar cell fabrication
+The prepatterned indium tin oxide (ITO) glass substrates were sequentially cleaned using acetone and isopropanol. PEDOT: PSS (1:2 with IPA) was spin-coated on ITO substrates at 4000 rpm for 30 s and annealed on a hotplate at 150 °C for 20 min in ambient air. After cooling, we transferred the substrates immediately to a nitrogen-filled glovebox for the deposition of perovskite films. The perovskite films deposition and 4-ABPA post-treatment were carried out as described above. 25 nm C60, 8 nm BCP and 140 nm Ag were sequentially deposited on top of the perovskite layer by thermal evaporation. Experimental details of pure-Pb perovskite solar cell fabrication can be found at Supplementary Method.
+Device testing
+The current density-voltage (J-V) characteristics were measured using a Keithley 2400 source meter under illumination from a solar simulator (Newport, Class A) with a light intensity of 100  mW cm−2 (checked with a calibrated reference solar cell from Newport). J-V curves were measured in a nitrogen atmosphere with a scanning rate of 100 mVs−1 (voltage step of 10 mV and delay time of 200 ms). The active area was determined by the aperture shade mask (0.049 cm2 for small-area devices) placed in front of the solar cell. A spectral mismatch factor of 1 was used for all J-V measurements. For stabilized output measurements at MPP, the device testing chamber was left under ambient conditions. Solar cells were fixed at the MPP voltage, (determined from J-V sweeps in both scanning directions) and current output was tracked over time. EQE measurements were performed in ambient air using a QuantX-300 Quantum Efficiency Measurement System (Newport) with monochromatic light focused on the device pixel and a chopper frequency of 20 Hz.
+Stability testing
+Devices were placed in a homemade stability tracking station. A white light-emitting diode (LED) light with an intensity of 100 mW cm−2 was used. The spectrum of the LED simulator we used for MPP stability tracking was provided in our previous paper36. MPP were tracked by a perturb and observe algorithm that updates the MPP point every 20 min. Encapsulation was done by capping device with a glass slide, using UV-adhesive (Lumtec LT-U001) as sealant.
+PLQY measurements
+The excitation source was an unfocused beam of a 405 nm c.w. diode laser. Photoluminescence was collected using an integrating sphere with a pre-calibrated fiber coupled to a spectrometer (Ocean Optics QE Pro) with an intensity of ~300 mW cm−2. PLQY values were calculated by \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${PLQY}=\frac{{P}_{S}}{{P}_{{Ex}}*A}$$\end{document}PLQY=PSPEx*A, where \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$$A=1-\frac{{P}_{L}}{{P}_{{Ex}}}$$\end{document}A=1−PLPEx, \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${P}_{S}$$\end{document}PS is the integrated photon count of sample emission upon laser excitation; \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${P}_{{Ex}}$$\end{document}PEx is the integrated photon count of the excitation laser when the sample is removed from integrating sphere, and \documentclass[12pt]{minimal}
+ \usepackage{amsmath}
+ \usepackage{wasysym} 
+ \usepackage{amsfonts} 
+ \usepackage{amssymb} 
+ \usepackage{amsbsy}
+ \usepackage{mathrsfs}
+ \usepackage{upgreek}
+ \setlength{\oddsidemargin}{-69pt}
+ \begin{document}$${P}_{L}$$\end{document}PL is the integrated photon count of excitation laser when sample is mounted in the integrating sphere and hit by the beam. A set of neutral density filters were used to vary the excitation density.
+TRPL spectroscopy
+TRPL measurements were performed using a Horiba Fluorolog Time Correlated Single Photon Counting (TCSPC) system with photomultiplier tube detectors. A pulsed laser diode (504 nm, 110–140 ps pulse width, average 1.4 mW) was used as excitation sources for steady-state and transient measurements. TRPL decay curves were fitted with biexponential components to obtain a fast and a slow decay lifetime. The mean carrier lifetimes τ for the biexponential fit were calculated by the weighted average method.
+TPD-MS measurements
+TPD-MS measurements were measured using a custom temperature-programmed desorption system reported previously37. The perovskite samples were shipped in air-tight containers and stored in a nitrogen glovebox as received. The samples were exposed to humid ambient air for ~5 h before the mass spectrometry experiment. A perovskite film deposited on an ITO glass substrate was cut into a 10 mm by 25 mm piece and placed in a quartz tube connected to the main chamber equipped with a quadrupole mass spectrometer (Stanford Research System, RGA 300). The system was pumped down overnight to allow degassing of the specimen before the thermal desorption/decomposition measurement. The evolution of the mass spectrum with a range of 1 to 200 atomic mass unit (AMU) was recorded in a 10-s interval. Prior to the heating, background signals were first collected for 10 min in the dark, and the averages were subtracted from the main signals. For the temperature-dependent desorption measurement, the sample was heated up from 20 to 200 °C at a ramp rate of 2 °C min−1 and maintained at 200 °C using a tube furnace.
+XPS measurements
+High-resolution XPS scans of C 1s, O 1s, N1s, P2p, Pb4f, and Sn 3d were performed with a monochromatic aluminum X-ray source (model 5600, PerkinElmer). The perovskite films were aged in ambient air for 1 min prior to measurement.
+Reporting summary
+Further information on research design is available in the Nature Portfolio Reporting Summary linked to this article.
+Supplementary information
+Supplementary Informaion
+Reporting Summary
+Description of Additional Supplementary Files
+Peer Review File
+Supplementary Data 1
+Supplementary Data 2
+Source data
+Source Data
+Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+These authors contributed equally: Jian Xu, Aidan Maxwell
+Supplementary information
+The online version contains supplementary material available at 10.1038/s41467-024-46368-8.
+Acknowledgements
+This research was made by King Abdullah University of Science and Technology (KAUST) Office of Sponsored Research (OSR) under award no. OSR-2020-CRG9-4350.2. This work was also supported by the U.S. Department of the Navy, Office of Naval Research (N00014-20-1-2572). SciNet is funded by the Canada Foundation for Innovation under the auspices of Compute Canada. The Work at the University of Toledo was supported by the U.S. Department of Energy’s Office of Energy Efficiency and Renewable Energy (EERE) under the Solar Energy Technologies Office Award Number DE-EE0008753. A.S.R.B. acknowledges support from KAUST through the Ibn Rushd Postdoctoral Fellowship Award.
+Author contributions
+J.X conceived the idea. J.X, A.M and E.H.S designed the project. J.X performed all DFT calculations, including defect calculations and AIMD simulations. A.M fabricated the mixed Pb-Sn PSCs and performed XPS and PL characterizations. Z.S and C.L carried out TPD-MS measurement under the supervision of Y.Y. A.S.R.B. performed MPP stability measurement. H.C fabricated the pure Pb PSCs. B.C and E.H.S supervised the work. J.X and A.M wrote the draft manuscript, and S.M, Y.Y, B.C and E.H.S improved the manuscript. All authors discussed the results and commented on the manuscript.
+Peer review
+Peer review information
+Nature Communications thanks Se-Woong Baek, Song Li and the other, anonymous, reviewer(s) for their contribution to the peer review of this work. A peer review file is available.
+Data availability
+The main data supporting the findings of this study are available within the Article and its Supplementary Information. Source data are provided with this paper.
+Code availability
+The VASP code for the numerical simulations in this work can be found at https://www.vasp.at. The CP2K code can be found at https://www.cp2k.org/. The Gaussian code can be found at https://gaussian.com/. The Chesta code can be found at https://n-hatada.github.io/chesta. The Multiwfn code can be found at http://sobereva.com/multiwfn/. The Packmol software can be found at https://m3g.github.io/packmol/.
+Competing interests
+The authors declare no competing interests.
+=== references omitted ===
+
+<<<PAPER TEXT END>>>
+
+Read-only. Never send any e-mail or identifier anywhere. Final message: ONLY the JSON array.

@@ -1,0 +1,30 @@
+You are checking a database of point-defect energy levels in semiconductors against the papers they came from.
+Below are excerpts from one paper. Read them and list every defect energy level that the excerpts state.
+
+Paper: The dynamic adsorption affinity of ligands is a surrogate for the passivation of surface defects
+DOI: 10.1038/s41467-024-46368-8
+
+Rules
+- Report only what the text states. Do not compute, convert between band edges, or use outside knowledge.
+- One entry per stated energy. If a table gives several functionals or methods for the same level, give each as its own entry.
+- semiconductor: the host as written (formula or name).
+- defect: the defect as the text identifies it. Use X_Y for species X on the site of Y, V for a vacancy (V_Ga), _i for an
+  interstitial (O_i), and join the parts of a complex with " + " (V_Cd + I_Te). If the text names the impurity or defect
+  but not its site (a nitrogen acceptor, a Cu level, the gold donor), write the species alone (N, Cu, Au). In a table, use
+  the row and column labels. Write "unnamed" only when the text gives no atom or defect for that level (a trap label such
+  as E1 or H3 alone).
+- energy_ev: the number as printed, in eV (divide meV by 1000), as a positive distance from the edge; keep a minus sign
+  only if the text gives one.
+- edge: the band edge the text measures this energy from: VBM, CBM, vacuum, or unstated. Do not infer it.
+- character: donor, acceptor, electron trap, hole trap, or unstated, as the text calls this level.
+- charge_pair: the two charge states the text gives, such as 0/-1 or +2/+1, or unstated. Do not infer them.
+- quantity: thermodynamic transition level, thermal emission or activation energy, ionization energy, optical energy, or other.
+- method: calculated or measured, and the functional or technique if stated.
+- quote: up to 150 characters copied exactly from the excerpt, containing the number.
+
+Answer with JSON only, no other text:
+{"levels": [{"semiconductor": "", "defect": "", "energy_ev": 0.0, "edge": "", "character": "", "charge_pair": "", "quantity": "", "method": "", "quote": ""}]}
+
+Excerpts (each starts with its source file and character span; "..." marks a cut):
+[data/state/collections/20261019_r17/text/10.1038_s41467-024-46368-8.txt, characters 9304-12848]
+...PC). Heyd-Scuseria-Ernzerhof (HSE) including spin-orbital coupling (SOC) calculated Ef of native defects at the c MAI-terminated (001) surface and d PbI2-terminated (001) surface of MAPb0.5Sn0.5I3 under the chemical potential conditions of points A, B and C. The black dashed line indicates the crossing point of the lowest-energy donor-like and acceptor-like defects. VI iodine vacancy, VMA MA vacancy, VSn Sn vacancy, VPb Pb vacancy, Iinterstitial iodine interstitial, Sninterstitial Sn interstitial, Pbinterstitial Pb interstitial. We first chose the thermodynamically more stable MAI-terminated (001) surface as the representative surface for investigation3. Surface defects exhibit distinct properties compared to bulk defects in mixed Pb-Sn perovskites (Fig.1c and Supplementary Fig. 1). Specifically, we observed that defects at the perovskite surface generally have lower defect formation energies (Ef) than those in the bulk, which is consistent with experimental results showing that grain surfaces have up to several orders of magnitude higher trap density than the bulk perovskite16. At the MAI-terminated perovskite surface, the dominant defect species which have a lower Ef include MA vacancies (VMA) and iodine vacancies (VI). We found that, at the point B chemical potential condition and the pinned Fermi level (pinned EFL, which is around the crossing point of the lowest-energy donor-like and acceptor-like defects17), the calculated Ef of VMA in the bulk is 0.9 eV (Supplementary Fig. 1, middle panel), while its value at the perovskite surface is reduced to 0.4 eV (Fig. 1c, middle panel). This corresponds to a defect concentration that is (at room temperature) eight orders of magnitude higher at the surface compared to in the bulk, i.e. by a factor \documentclass[12pt]{minimal} \usepackage{amsmath} \usepackage{wasysym} \usepackage{amsfonts} \usepackage{amssymb} \usepackage{amsbsy} \usepackage{mathrsfs} \usepackage{upgreek} \setlength{\oddsidemargin}{-69pt} \begin{document}$${e}^{-\triangle {E}^{f}/{k}_{B}T}$$\end{document}e-△Ef/kBT where kB is the Boltzmann constant and T is the temperature. We also observed that the donor-like defects tend to be deeper at the MAI-terminated perovskite surface than those in the bulk. In the bulk, VI defects are shallow with their charge-state transition levels (CTL) located close to the conduction band minimum (CBM)9. However, VI defects on the subsurface (L1 layer, Supplementary Fig. 2) became deep with (0/1+) and (0/1-) CTLs located at 0.38 eV and 0.32 eV below the CBM, acting as potential non-radiative recombination centers. Similarly, Pb interstitials and Sn interstitials as donor defects also transform into deep defects at the perovskite surface. In the case of the MAI-terminated perovskite surface, this exhibits a more pronounced p-type feature than the bulk, as evidenced by its closer pinned EFL to the valence band maximum (VBM). This indicates severe self p-doping properties at the mixed Pb-Sn perovskite surface, a phenomenon exacerbated by the oxidation of Sn2+ to Sn4+. We also considered the PbI2-terminated surface which may be formed during solution-based post-treatment in experiments14. We found (Fig. 1d) that at the PbI2-terminated surface, the dominant defects species include VI at the outermost surface (L0) layer, Sn vacancies (VSn) and iodine interstitials (Iinterstitial). The acceptor-like defects (VSn, VPb and Iinterstitial) at the PbI2-terminated surface tend to be deeper than those in the bulk and at the MAI-terminated surface. Spe...

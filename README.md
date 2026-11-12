@@ -23,3 +23,9 @@ The notebook asks for three API keys: `ANTHROPIC_API_KEY` (Opus 5, Opus 5.5, Fab
 ## Example paper
 
 J. Xu, A. Maxwell *et al.*, "The dynamic adsorption affinity of ligands is a surrogate for the passivation of surface defects", *Nature Communications* (2024), https://doi.org/10.1038/s41467-024-46368-8. Open access under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); the paper text in the prompts comes from its Europe PMC full text.
+
+## Run on Colab
+
+`colab_pipeline.ipynb` needs no other file from this repo. Paste the text of a paper, then Opus 5 collects the defect levels and the four models check them. With no text pasted, it downloads the example paper from Europe PMC. It calls the models live and has no stored answers.
+
+Open https://colab.research.google.com/github/msehabibur/midgap-mining/blob/main/colab_pipeline.ipynb (the repo is private, so allow Colab to read private GitHub repos when it asks), or download the file and use File → Upload notebook in Colab. Put the keys in Colab Secrets under the same three names.

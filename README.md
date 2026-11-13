@@ -28,4 +28,4 @@ J. Xu, A. Maxwell *et al.*, "The dynamic adsorption affinity of ligands is a sur
 
 `colab_pipeline.ipynb` needs no other file from this repo. Paste the text of a paper, then Opus 5 collects the defect levels and the four models check them. With no text pasted, it downloads the example paper from Europe PMC. It calls the models live and has no stored answers.
 
-Open https://colab.research.google.com/github/msehabibur/midgap-mining/blob/main/colab_pipeline.ipynb (the repo is private, so allow Colab to read private GitHub repos when it asks), or download the file and use File → Upload notebook in Colab. Put the keys in Colab Secrets under the same three names.
+Open https://colab.research.google.com/github/msehabibur/midgap/blob/main/colab_pipeline.ipynb (the repo is private, so allow Colab to read private GitHub repos when it asks), or download the file and use File → Upload notebook in Colab. Put the keys in Colab Secrets under the same three names.

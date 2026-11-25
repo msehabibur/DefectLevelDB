@@ -1,13 +1,13 @@
-# midgap: how the defect levels were mined
+# DefectLevelDB: how the defect levels were mined
 
-`mining_example.ipynb` follows one open-access paper through the steps used to build the midgap database of defect levels in semiconductors (https://midgap.defect-informatics.org/midgap/).
+`mining_example.ipynb` follows one open-access paper through the steps used to build the DefectLevelDB database of defect levels in semiconductors (https://defectleveldb.defect-informatics.org/defectleveldb/).
 
 1. Collection: Opus 5 reads the full paper text and returns each defect level as a JSON record. A review prompt then checks each collected record against the paper.
 2. Check: GPT Sol 6.1, Opus 5.5, Muse Spark 1.3 and Fable 5.2 read excerpts of the paper without seeing the stored records. A level is outside the database when at least three of the four models return a different value for the same field.
 
 ## Files
 
-- `prompts/collect_prompt.txt`, `prompts/review_prompt.txt`, `prompts/check_prompt.txt`: the prompts that were sent. In the two collection prompts, rule 6 (two private databases of the authors) is left out and the project's earlier working name is written as midgap.
+- `prompts/collect_prompt.txt`, `prompts/review_prompt.txt`, `prompts/check_prompt.txt`: the prompts that were sent. In the two collection prompts, rule 6 (two private databases of the authors) is left out and the project's earlier working names are written as DefectLevelDB.
 - `stored_answers/`: the answers that came back for each prompt.
 - `database_records.json`: the two records of this paper in the database.
 
@@ -28,4 +28,4 @@ J. Xu, A. Maxwell *et al.*, "The dynamic adsorption affinity of ligands is a sur
 
 `colab_pipeline.ipynb` needs no other file from this repo. Paste the text of a paper, then Opus 5 collects the defect levels and the four models check them. With no text pasted, it downloads the example paper from Europe PMC. It calls the models live and has no stored answers.
 
-Open https://colab.research.google.com/github/msehabibur/midgap/blob/main/colab_pipeline.ipynb (the repo is private, so allow Colab to read private GitHub repos when it asks), or download the file and use File → Upload notebook in Colab. Put the keys in Colab Secrets under the same three names.
+Open https://colab.research.google.com/github/msehabibur/DefectLevelDB/blob/main/colab_pipeline.ipynb (the repo is private, so allow Colab to read private GitHub repos when it asks), or download the file and use File → Upload notebook in Colab. Put the keys in Colab Secrets under the same three names.

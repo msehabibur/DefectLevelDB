@@ -25,14 +25,15 @@ a level is removed when 3 or more of the 4 models disagree on one field
 DefectLevelDB
 ```
 
-The example paper in five parts. The animation plays them in order; click a tab to open one part on its own.
+The example paper in six panels. The animation fills them in order; click a tab to open one panel on its own.
 
 <p align="center">
-<a href="docs/parts/1_paper.png"><b>1 Paper</b></a> &nbsp;|&nbsp;
-<a href="docs/parts/2_collect.gif"><b>2 Opus 5 collects</b></a> &nbsp;|&nbsp;
-<a href="docs/parts/3_review.gif"><b>3 Opus 5 reviews</b></a> &nbsp;|&nbsp;
-<a href="docs/parts/4_check.gif"><b>4 Four models check</b></a> &nbsp;|&nbsp;
-<a href="docs/parts/5_database.png"><b>5 Database</b></a>
+<a href="docs/parts/a_paper.gif"><b>a Paper</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/b_collect.gif"><b>b Opus 5 collects</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/c_review.gif"><b>c Opus 5 reviews</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/d_check.gif"><b>d Four models check</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/e_levels.gif"><b>e Stored levels</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/f_database.gif"><b>f Database</b></a>
 </p>
 
 <p align="center"><img src="docs/defectleveldb.gif" width="900" alt="The example paper through collection, review and check"></p>
@@ -54,7 +55,7 @@ DefectLevelDB/
 |-- prompts/                        collect, review and check prompts as sent
 |-- stored_answers/                 the answers that came back
 |-- database_records.json           the two records of this paper in the database
-`-- docs/                           defectleveldb.gif, parts/ (one file per part), make_animation.py
+`-- docs/                           defectleveldb.gif, parts/ (one file per panel), make_animation.py
 ```
 
 <details>

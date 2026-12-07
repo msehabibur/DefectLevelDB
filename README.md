@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml/badge.svg)](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml)
 
-This repository follows one open-access paper through the steps used to build DefectLevelDB, a database of 32,083 defect levels in semiconductors from 1,264 papers (https://defectleveldb.defect-informatics.org/defectleveldb/). It holds the prompts as they were sent, the answers that came back, the two stored records and the code of the check. The full dataset, all 32,731 collected levels with what each check model read, is in the release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0).
+This repository follows one open-access paper through the steps used to build DefectLevelDB, a database of 32,118 defect levels in semiconductors from 1,256 papers (https://defectleveldb.defect-informatics.org/defectleveldb/). It holds the prompts as they were sent, the answers that came back, the two stored records and the code of the check. The full dataset, all 32,731 collected levels with what each check model read, is in the release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0).
 
 ## Framework
 
@@ -61,16 +61,16 @@ DefectLevelDB/
 <details>
 <summary><h2>Full dataset</h2></summary>
 
-The release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0) holds every level collected from 1,339 papers and 11 published datasets.
+The release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0) holds every level collected from 1,331 papers and 11 published datasets.
 
 | File | Contents |
 |---|---|
-| `defectleveldb_collected_levels.jsonl.gz` | 32,731 records: semiconductor, defect, charge transition, energy, reference edge, quantity, method, evidence passage, paper or dataset, `in_database`, `removed_on` |
+| `defectleveldb_collected_levels.jsonl.gz` | 32,731 records: semiconductor, defect, charge transition, energy, reference edge, quantity, method, evidence passage, paper or dataset, `in_database`, `removed_on`, `copy_of`, `source_check` |
 | `defectleveldb_collected_levels.csv` | The main columns of the same records |
 | `defectleveldb_model_checks.jsonl.gz` | For each level, the stored value and what GPT Sol 6.1, Opus 5.5, Muse Spark 1.3 and Fable 5.2 read (energy, defect, charge pair, edge, quote), with a verdict per field |
 | `defectleveldb_model_checks.csv` | The same readings, one row per level |
 
-32,083 levels have `in_database` true. The other 648 are kept, and `removed_on` names the field on which at least three of the four models disagreed.
+32,118 levels have `in_database` true. The other 613 are kept in the files: for 603, `removed_on` names the field on which at least three of the four models disagreed, and the other 10 are preprint copies of levels collected from the journal version of the same paper (`copy_of` names the journal record). The 45 levels with a `source_check` note were flagged by the models and kept after a check of the source.
 
 ```python
 import pandas as pd

@@ -138,8 +138,8 @@ BLOCKS = ["{\n" + ",\n".join(f'  "{k}": {json.dumps(r[k], ensure_ascii=False)}' 
 JSON = ",\n".join(BLOCKS)
 JSON_ENDS = [len(",\n".join(BLOCKS[: i + 1])) for i in range(len(BLOCKS))]
 JSON_CUTS = list(range(0, len(JSON), 30))[1:] + [len(JSON)]
-TOTALS = [("32,731", "levels collected", BLUE), ("648", "removed by the four-model check", CORAL),
-          ("32,083", "levels in DefectLevelDB", TEAL)]
+TOTALS = [("32,731", "levels collected", BLUE), ("613", "removed: 603 by the check, 10 preprint copies", CORAL),
+          ("32,118", "levels in DefectLevelDB", TEAL)]
 LEVEL_COLORS = {"+1/0": PURPLE, "0/-1": ORANGE}
 
 
@@ -275,9 +275,9 @@ def panel_f(d, im, ox, oy, k):
         if v:
             d.rect((ox + 14, y + 40, ox + 14 + max(bw, 6), y + 52), fill=c, radius=6)
         y += 70
-    d.text((ox + 14, y + 4), "from 1,264 papers on 461 semiconductors", 16, INK)
+    d.text((ox + 14, y + 4), "from 1,256 papers on 461 semiconductors", 16, INK)
     d.text((ox + 14, y + 28), "defectleveldb.defect-informatics.org", 16, BLUE)
-    caption(d, ox, oy, "the same steps for every paper", "32,083 levels, 1,714 of them experimental" if k == 12 else "")
+    caption(d, ox, oy, "the same steps for every paper", "32,118 levels, 1,712 of them experimental" if k == 12 else "")
 
 
 PANELS = [("a", "the paper", panel_a, 3, "paper"), ("b", "Opus 5 collects", panel_b, len(JSON_CUTS), "collect"),

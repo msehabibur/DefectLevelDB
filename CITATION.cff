@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use these prompts, answers or code, please cite the paper below."
+title: "DefectLevelDB mining example"
+abstract: "Prompts, stored model answers and code showing how the DefectLevelDB defect levels were collected by Opus 5 and checked by four further models, for one open-access paper."
+type: software
+authors:
+  - family-names: Rahman
+    given-names: Md Habibur
+  - family-names: Yang
+    given-names: Yi
+  - family-names: Mannodi-Kanakkithodi
+    given-names: Arun
+version: "1.0"
+license: Apache-2.0
+repository-code: "https://github.com/msehabibur/DefectLevelDB"
+url: "https://defectleveldb.defect-informatics.org/defectleveldb/"
+keywords:
+  - point defects
+  - defect levels
+  - semiconductors
+  - literature mining
+  - large language model
+preferred-citation:
+  type: article
+  title: "DefectLevelDB: A Literature-Mined Database of Calculated and Experimental Defect Levels in Semiconductors"
+  authors:
+    - family-names: Rahman
+      given-names: Md Habibur
+    - family-names: Yang
+      given-names: Yi
+    - family-names: Mannodi-Kanakkithodi
+      given-names: Arun

@@ -25,37 +25,17 @@ a level is removed when 3 or more of the 4 models disagree on one field
 DefectLevelDB
 ```
 
-The example paper in five parts; click a part to open it.
+The example paper in five parts. The animation plays them in order; click a tab to open one part on its own.
 
-<details open>
-<summary><b>1. Paper and prompts</b></summary>
-<br>
-<img src="docs/1_paper.png" width="840" alt="Paper and prompts">
-</details>
+<p align="center">
+<a href="docs/parts/1_paper.png"><b>1 Paper</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/2_collect.gif"><b>2 Opus 5 collects</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/3_review.gif"><b>3 Opus 5 reviews</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/4_check.gif"><b>4 Four models check</b></a> &nbsp;|&nbsp;
+<a href="docs/parts/5_database.png"><b>5 Database</b></a>
+</p>
 
-<details>
-<summary><b>2. Opus 5 writes each level as a JSON record</b></summary>
-<br>
-<img src="docs/2_collect.gif" width="840" alt="Collection answer written record by record">
-</details>
-
-<details>
-<summary><b>3. Review against the paper</b></summary>
-<br>
-<img src="docs/3_review.gif" width="840" alt="Review verdicts of the three records">
-</details>
-
-<details>
-<summary><b>4. Check by four models</b></summary>
-<br>
-<img src="docs/4_check.gif" width="840" alt="Four models read the excerpts without the stored values">
-</details>
-
-<details>
-<summary><b>5. The whole database</b></summary>
-<br>
-<img src="docs/5_database.png" width="840" alt="Counts across the whole database">
-</details>
+<p align="center"><img src="docs/defectleveldb.gif" width="900" alt="The example paper through collection, review and check"></p>
 
 ## Repository layout
 
@@ -74,7 +54,7 @@ DefectLevelDB/
 |-- prompts/                        collect, review and check prompts as sent
 |-- stored_answers/                 the answers that came back
 |-- database_records.json           the two records of this paper in the database
-`-- docs/                           the five parts of the animation and make_animation.py
+`-- docs/                           defectleveldb.gif, parts/ (one file per part), make_animation.py
 ```
 
 <details>

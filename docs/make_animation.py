@@ -1,17 +1,20 @@
-"""Draw the five parts of the README animation from the files in this repository.
+"""Draw the README animation from the files in this repository: one GIF that plays the five
+parts in order (docs/defectleveldb.gif) and each part on its own (docs/parts/).
 
-Usage (from the repository root):  python docs/make_animation.py
+Usage (from the repository root):  python docs/make_animation.py [scale]   (default scale 4)
 Needs Pillow. Fonts: Arial and Menlo if present, otherwise DejaVu.
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs"
-W, H = 1200, 720
+S = int(sys.argv[1]) if len(sys.argv) > 1 else 4   # pixels per layout unit
+W, H = 1200, 720                                  # layout units
 INK, GRAY, LINE, BOX, BLUE, TEAL, CORAL = "#1a1a1a", "#5f6368", "#b8bcc6", "#f2f3f5", "#2c5d8a", "#1f7a6d", "#c0504d"
 
 
@@ -21,7 +24,7 @@ def font(size, bold=False, mono=False):
     for name in names:
         for folder in ("/System/Library/Fonts/Supplemental/", "/System/Library/Fonts/", "/usr/share/fonts/truetype/dejavu/", ""):
             try:
-                return ImageFont.truetype(folder + name, size)
+                return ImageFont.truetype(folder + name, size * S)
             except OSError:
                 pass
     return ImageFont.load_default()
@@ -36,9 +39,28 @@ def read_json(text):
     return json.loads(text)
 
 
+class Draw:
+    """ImageDraw in layout units: every coordinate and width is multiplied by S."""
+
+    def __init__(self, im):
+        self.d = ImageDraw.Draw(im)
+
+    def text(self, xy, text, **kw):
+        self.d.text((xy[0] * S, xy[1] * S), text, **kw)
+
+    def line(self, pts, fill, width=1):
+        self.d.line([(x * S, y * S) for x, y in pts], fill=fill, width=width * S)
+
+    def rounded_rectangle(self, xy, radius, fill, outline, width):
+        self.d.rounded_rectangle([v * S for v in xy], radius=radius * S, fill=fill, outline=outline, width=width * S)
+
+    def textlength(self, text, font):
+        return self.d.textlength(text, font=font) / S
+
+
 def frame(subtitle):
-    im = Image.new("RGB", (W, H), "white")
-    d = ImageDraw.Draw(im)
+    im = Image.new("RGB", (W * S, H * S), "white")
+    d = Draw(im)
     d.text((32, 26), "DefectLevelDB", font=F["title"], fill=INK)
     d.text((W - 32, 30), subtitle, font=F["sub"], fill=GRAY, anchor="ra")
     d.line([(32, 78), (W - 32, 78)], fill=LINE, width=2)
@@ -73,7 +95,7 @@ def chain(d, y, labels, active=None):
             x += 50
 
 
-STEPS = ["Paper", "Opus 5 collects", "Opus 5 reviews", "Four models check", "Database"]
+STEPS = ["1  Paper", "2  Opus 5 collects", "3  Opus 5 reviews", "4  Four models check", "5  Database"]
 PAPER = "The dynamic adsorption affinity of ligands is a surrogate for the passivation of surface defects"
 QUOTE = "VI defects on the subsurface became deep with (0/1+) and (0/1−) CTLs located at 0.38 eV and 0.32 eV below the CBM"
 CH = lambda s: s.replace("-", "−")
@@ -108,8 +130,8 @@ def part1():
         d.text((618, y + 42), what, font=F["small"], fill=GRAY)
         d.text((618, y + 66), f"{n:,} characters", font=F["small"], fill=GRAY)
         y += 110
-    chain(d, 560, STEPS, active=0)
-    im.save(OUT / "1_paper.png")
+    chain(d, 640, STEPS, active=0)
+    return [(im, 3500)]
 
 
 def part2():
@@ -121,7 +143,7 @@ def part2():
         blocks.append("{\n" + body + "\n}")
     text = ",\n".join(blocks)
     ends = [len(",\n".join(blocks[: i + 1])) for i in range(len(blocks))]
-    cuts = list(range(0, len(text), 18)) + [len(text)]
+    cuts = list(range(0, len(text), 24)) + [len(text)]
     frames, durations = [], []
     for c in cuts:
         im, d = frame("Opus 5 writes each level as a JSON record")
@@ -148,8 +170,8 @@ def part2():
         chain(d, 640, STEPS, active=1)
         frames.append(im)
         durations.append(70)
-    durations[-1] = 3000
-    frames[0].save(OUT / "2_collect.gif", save_all=True, append_images=frames[1:], duration=durations, loop=0)
+    durations[-1] = 2500
+    return list(zip(frames, durations))
 
 
 def part3():
@@ -173,7 +195,7 @@ def part3():
                 d.text((W - 50, y + 16), "stored" if ok else "not stored", font=F["body"], fill=TEAL if ok else CORAL, anchor="ra")
         chain(d, 640, STEPS, active=2)
         frames.append(im)
-    frames[0].save(OUT / "3_review.gif", save_all=True, append_images=frames[1:], duration=[900] * len(rows) + [3000], loop=0)
+    return list(zip(frames, [900] * len(rows) + [2500]))
 
 
 def part4():
@@ -207,7 +229,7 @@ def part4():
         d.text((32, 504), "A level is removed when three or more of the four models read one field differently.", font=F["small"], fill=GRAY)
         chain(d, 640, STEPS, active=3)
         frames.append(im)
-    frames[0].save(OUT / "4_check.gif", save_all=True, append_images=frames[1:], duration=[900] * len(models) + [3000], loop=0)
+    return list(zip(frames, [900] * len(models) + [2500]))
 
 
 def part5():
@@ -226,9 +248,23 @@ def part5():
             d.text((W // 2, y - 13), "↓", font=F["body"], fill=GRAY, anchor="mm")
     d.text((32, 576), "defectleveldb.defect-informatics.org/defectleveldb", font=F["body"], fill=BLUE)
     chain(d, 640, STEPS, active=4)
-    im.save(OUT / "5_database.png")
+    return [(im, 4000)]
+
+
+def save_gif(path, frames):
+    ims = [im.convert("P", palette=Image.ADAPTIVE, colors=64) for im, _ in frames]
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=[ms for _, ms in frames], loop=0, optimize=True)
 
 
 if __name__ == "__main__":
-    for part in (part1, part2, part3, part4, part5):
-        part()
+    (OUT / "parts").mkdir(exist_ok=True)
+    names = ["1_paper", "2_collect", "3_review", "4_check", "5_database"]
+    every = []
+    for name, part in zip(names, (part1, part2, part3, part4, part5)):
+        frames = part()
+        if len(frames) == 1:
+            frames[0][0].save(OUT / "parts" / f"{name}.png")
+        else:
+            save_gif(OUT / "parts" / f"{name}.gif", frames)
+        every += frames
+    save_gif(OUT / "defectleveldb.gif", every)

@@ -22,7 +22,7 @@ keywords:
   - large language model
 preferred-citation:
   type: article
-  title: "DefectLevelDB: A Large Language Model Mined Database of Defect Levels in Semiconductors"
+  title: "A Large Language Model Mined Database of Defect Levels in Semiconductors"
   authors:
     - family-names: Rahman
       given-names: Md Habibur

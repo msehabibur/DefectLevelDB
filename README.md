@@ -131,7 +131,7 @@ J. Xu, A. Maxwell *et al.*, "The dynamic adsorption affinity of ligands is a sur
 <details>
 <summary><h2>Citation</h2></summary>
 
-`CITATION.cff` gives the citation of this repository and of the paper "DefectLevelDB: A Large Language Model Mined Database of Defect Levels in Semiconductors".
+`CITATION.cff` gives the citation of this repository and of the paper "A Large Language Model Mined Database of Defect Levels in Semiconductors".
 
 </details>
 

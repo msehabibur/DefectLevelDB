@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "defectleveldb"
+version = "1.0"
+description = "How the DefectLevelDB defect levels were mined: prompts, answers and the four-model check for one paper"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Md Habibur Rahman" }, { name = "Yi Yang" }, { name = "Arun Mannodi-Kanakkithodi" }]
+dependencies = []
+
+[project.optional-dependencies]
+notebook = ["anthropic", "openai", "pandas", "jupyter"]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/msehabibur/DefectLevelDB"
+Database = "https://defectleveldb.defect-informatics.org/defectleveldb/"
+
+[tool.setuptools]
+packages = ["defectleveldb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -69,7 +69,6 @@ The release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag
 | `defectleveldb_collected_levels.csv` | The main columns of the same records |
 | `defectleveldb_model_checks.jsonl.gz` | For each level, the stored value and what GPT Sol 6.1, Opus 5.5, Muse Spark 1.3 and Fable 5.2 read (energy, defect, charge pair, edge, quote), with a verdict per field |
 | `defectleveldb_model_checks.csv` | The same readings, one row per level |
-| `SHA256SUMS.txt` | Checksums |
 
 32,083 levels have `in_database` true. The other 648 are kept, and `removed_on` names the field on which at least three of the four models disagreed.
 

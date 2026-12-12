@@ -238,7 +238,7 @@ def panel_d(d, im, ox, oy, k):
                 d.text((x + 8, y + 36), f'{float(lv["energy_ev"]):.2f}', 16, INK)
                 d.text((x + 8, y + 62), pair(lv["charge_pair"]), 16, INK)
                 tick(d, x + cw - 26, y + 66)
-    caption(d, ox, oy, "four models read the excerpts, no stored values",
+    caption(d, ox, oy, "four models read passages of the paper, no stored values",
             "no model disagrees on any field" if k == len(MODELS) else "")
 
 
@@ -275,7 +275,7 @@ def panel_f(d, im, ox, oy, k):
         if v:
             d.rect((ox + 14, y + 40, ox + 14 + max(bw, 6), y + 52), fill=c, radius=6)
         y += 70
-    d.text((ox + 14, y + 4), "from 1,256 papers on 461 semiconductors", 16, INK)
+    d.text((ox + 14, y + 4), "from 1,256 papers on 446 semiconductors", 16, INK)
     d.text((ox + 14, y + 28), "defectleveldb.defect-informatics.org", 16, BLUE)
     caption(d, ox, oy, "the same steps for every paper", "32,118 levels, 1,712 of them experimental" if k == 12 else "")
 

@@ -52,7 +52,7 @@ Set `formula` to `"Si"` or `"CdTe"`, or `method` to `"calculation"`, for other s
 
 ## How the levels were mined
 
-This repository also follows one open-access paper through the steps used to build the database. It holds the prompts as they were sent, the answers that came back, the two stored records and the code of the check.
+One open-access paper serves as an example of how the levels were mined. The prompts and model answers are provided. The two stored records and the check code are included.
 
 ## Framework
 
@@ -65,7 +65,7 @@ Opus 5 -> one JSON record per defect, charge transition and method
    v  review prompt: confirm, dispute or reject each record
 confirmed records
    |
-   v  check prompt: excerpts only, no stored values
+   v  check prompt: passages around each quote, no stored values
 GPT Sol 6.1, Opus 5.5, Muse Spark 1.3, Fable 5.2
    |
    v  match by energy (0.01 eV), compare defect and charge pair
@@ -74,8 +74,6 @@ a level is removed when 3 or more of the 4 models disagree on one field
    v
 DefectLevelDB
 ```
-
-The example paper in six panels. The animation fills them in order; click a tab to open one panel on its own.
 
 <p align="center">
 <a href="docs/parts/a_paper.gif"><b>a Paper</b></a> &nbsp;|&nbsp;
@@ -98,13 +96,13 @@ DefectLevelDB/
 |-- pyproject.toml                  the defectleveldb package and the test settings
 |-- requirements.txt                notebook dependencies
 |-- .github/workflows/tests.yml     runs the tests on every push
-|-- mining_example.ipynb            the worked example, committed with outputs
-|-- colab_pipeline.ipynb            paste any paper, the models run live
+|-- mining_example.ipynb            worked example with committed outputs
+|-- colab_pipeline.ipynb            live model runs on pasted paper text
 |-- defectleveldb/                  answers.py (reading answers), compare.py (the four-model check)
 |-- tests/                          unit tests of the code and of the stored files
-|-- prompts/                        collect, review and check prompts as sent
-|-- stored_answers/                 the answers that came back
-|-- database_records.json           the two records of this paper in the database
+|-- prompts/                        collection and review prompts plus the check prompt
+|-- stored_answers/                 saved model answers
+|-- database_records.json           two database records from the example paper
 `-- docs/                           defectleveldb.gif, parts/ (one file per panel), make_animation.py
                                     search.gif, search_parts/, make_search_animation.py
 ```
@@ -121,7 +119,7 @@ The release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag
 | `defectleveldb_model_checks.jsonl.gz` | For each level, the stored value and what GPT Sol 6.1, Opus 5.5, Muse Spark 1.3 and Fable 5.2 read (energy, defect, charge pair, edge, quote), with a verdict per field |
 | `defectleveldb_model_checks.csv` | The same readings, one row per level |
 
-32,118 levels have `in_database` true. The other 613 are kept in the files: for 603, `removed_on` names the field on which at least three of the four models disagreed, and the other 10 are preprint copies of levels collected from the journal version of the same paper (`copy_of` names the journal record). The 45 levels with a `source_check` note were flagged by the models and kept after a check of the source.
+32,118 levels have `in_database` true. The files retain the other 613. For 603, `removed_on` marks a field disputed by at least three of the four models. For 10 preprint copies, `copy_of` identifies the journal record. The 45 retained MoS<sub>2</sub> levels with `source_check` come from DOI 10.1021/acsnano.4c08366. At least three of the four models read +/0 from the table header. The caption and text define the stored pair 0/-1 (q = -1 and q = 0).
 
 ```python
 import pandas as pd
@@ -140,7 +138,7 @@ pip install -e ".[test]"
 pytest                      # under a second, no keys and no network
 ```
 
-The tests cover reading the answers, the charge-pair and defect-name keys, the 0.01 eV match, the three-of-four rule, and the stored files: three collected levels, two confirmed and one disputed by the review, two records in the database, all four models agreeing on both. A last test checks that no key or private path is in the repository. GitHub Actions runs them with Python 3.11, 3.12 and 3.13.
+Tests cover answer parsing and the charge-pair and defect-name keys. They also check the 0.01 eV match and the three-of-four rule. The stored files contain three collected levels. Review confirmed two and disputed one. All four models agree on both database records. A test checks for keys and private paths. GitHub Actions runs the tests with Python 3.11, 3.12 and 3.13.
 
 </details>
 
@@ -149,8 +147,8 @@ The tests cover reading the answers, the charge-pair and defect-name keys, the 0
 
 | Notebook | What it does |
 |---|---|
-| `mining_example` | The example paper through collection, review and check. Asks for `ANTHROPIC_API_KEY` (Opus 5, Opus 5.5, Fable 5.2), `OPENAI_API_KEY` (GPT Sol 6.1) and `META_API_KEY` (Muse Spark 1.3); press Enter to skip a key and that model uses its stored answer, so it runs with no keys. |
-| `colab_pipeline` | Self-contained: paste the text of any paper, Opus 5 collects and the four models check, all live. With no text it downloads the example paper from Europe PMC. Open it at https://colab.research.google.com/github/msehabibur/DefectLevelDB/blob/main/colab_pipeline.ipynb (allow Colab to read private repos) and put the keys in Colab Secrets under the same names. |
+| `mining_example` | Collection and review of the example paper followed by a check. Opus 5, Opus 5.5 and Fable 5.2 use `ANTHROPIC_API_KEY`. GPT Sol 6.1 uses `OPENAI_API_KEY`. Muse Spark 1.3 uses `META_API_KEY`. Press Enter at any key prompt to use the corresponding stored answers. All keys are optional. |
+| `colab_pipeline` | Opus 5 collects levels live from pasted paper text. Four models check the levels live. With no text, the example paper is downloaded from Europe PMC. Use the same key names in Colab Secrets. https://colab.research.google.com/github/msehabibur/DefectLevelDB/blob/main/colab_pipeline.ipynb |
 
 ```bash
 pip install -r requirements.txt
@@ -162,12 +160,12 @@ jupyter notebook mining_example.ipynb
 <details>
 <summary>Prompts and answers</summary>
 
-- `prompts/collect_prompt.txt`: shared rules, extraction task (record schema, quantity names, field rules) and the full paper text.
-- `prompts/review_prompt.txt`: the same rules and text plus the collected records, asking for a verdict per record.
-- `prompts/check_prompt.txt`: title, DOI and excerpts around each stored quote (2,500 characters before, 1,000 after); it never shows the stored values.
-- `stored_answers/`: the collection, review and four check answers.
+- `prompts/collect_prompt.txt` includes the shared rules and full paper text. The extraction task defines the record schema and gives the quantity names and field rules.
+- `prompts/review_prompt.txt` adds the collected records to the same rules and text. It requests a verdict per record.
+- `prompts/check_prompt.txt` includes the title and DOI. It gives the paper text from 2,500 characters before to 1,000 after each stored quote. Stored values are omitted.
+- `stored_answers/` contains the collection and review answers and the four check answers.
 
-In the two collection prompts, rule 6 (two private databases of the authors) is left out and the project's earlier working names are written as DefectLevelDB; the rest is unchanged.
+The only edits to the two collection prompts were to omit rule 6 (two private databases of the authors) and replace the earlier working names with DefectLevelDB.
 
 </details>
 

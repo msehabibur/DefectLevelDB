@@ -1,8 +1,50 @@
-# DefectLevelDB: how the defect levels were mined
+# DefectLevelDB
 
 [![tests](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml/badge.svg)](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml)
 
-This repository follows one open-access paper through the steps used to build DefectLevelDB, a database of 32,118 defect levels in semiconductors from 1,256 papers (https://defectleveldb.defect-informatics.org/defectleveldb/). It holds the prompts as they were sent, the answers that came back, the two stored records and the code of the check. The full dataset, all 32,731 collected levels with what each check model read, is in the release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0).
+An open database of defect levels in semiconductors: 32,118 levels in 446 semiconductors, read from 1,256 papers, including 1,712 experimental levels.
+
+<p align="center">
+<a href="https://defectleveldb.defect-informatics.org/defectleveldb/"><b>Explore the database</b></a> &nbsp;|&nbsp;
+<a href="https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0"><b>Download the data</b></a> &nbsp;|&nbsp;
+<a href="https://arxiv.org/abs/2612.14243"><b>Read the paper</b></a>
+</p>
+
+Each level is stored with its reference band edge, band gap, method, charge states and the passage of the paper it was read from. The database can be used to
+
+- find candidate defects for an experimental trap signal,
+- compare calculated and experimental levels of the same defect,
+- select dopants.
+
+## Search the levels
+
+```python
+import pandas as pd
+
+url = "https://github.com/msehabibur/DefectLevelDB/releases/download/data-v1.0/defectleveldb_collected_levels.csv"
+levels = pd.read_csv(url, low_memory=False)
+levels = levels[levels.in_database]
+
+# experimental levels in GaN within 0.05 eV of a trap 0.60 eV below the CBM
+gan = levels[(levels.formula == "GaN") & (levels.method == "experiment") & (levels.reference_edge == "CBM")]
+hits = gan[(gan.level_ev - 0.60).abs() <= 0.05].sort_values("level_ev")
+hits[["defect", "charge_transition", "level_ev", "technique", "doi"]]
+```
+
+| defect | charge_transition | level_ev | technique | doi |
+|---|---|---|---|---|
+| Fe | unspecified | 0.55 | DLTS | 10.1002/pssa.202200841 |
+| N_Ga | unspecified | 0.56 |  | 10.1063/1.5109237 |
+| Fe_Ga | unspecified | 0.56 | DLTS | 10.1063/5.0035235 |
+| N_Ga | unspecified | 0.60 | DLTS | 10.12693/aphyspola.112.331 |
+| Fe_Ga | 0/-1 | 0.60 | DLTS | 10.1002/pssb.202200545 |
+| N_Ga | unspecified | 0.60 | DLTS | 10.1002/pssa.200460438 |
+
+Set `formula` to `"Si"` or `"CdTe"`, or `method` to `"calculation"`, for other searches. The website runs the same search under Reverse level lookup.
+
+## How the levels were mined
+
+This repository also follows one open-access paper through the steps used to build the database. It holds the prompts as they were sent, the answers that came back, the two stored records and the code of the check.
 
 ## Framework
 

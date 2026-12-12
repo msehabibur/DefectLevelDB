@@ -112,7 +112,7 @@ DefectLevelDB/
 ```
 
 <details>
-<summary><h2>Full dataset</h2></summary>
+<summary>Full dataset</summary>
 
 The release [data-v1.0](https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0) holds every level collected from 1,331 papers and 11 published datasets.
 
@@ -134,7 +134,7 @@ checks[~checks.in_database].head()      # the removed levels and what each model
 </details>
 
 <details>
-<summary><h2>Installation and tests</h2></summary>
+<summary>Installation and tests</summary>
 
 ```bash
 git clone https://github.com/msehabibur/DefectLevelDB && cd DefectLevelDB
@@ -147,7 +147,7 @@ The tests cover reading the answers, the charge-pair and defect-name keys, the 0
 </details>
 
 <details>
-<summary><h2>Notebooks</h2></summary>
+<summary>Notebooks</summary>
 
 | Notebook | What it does |
 |---|---|
@@ -162,7 +162,7 @@ jupyter notebook mining_example.ipynb
 </details>
 
 <details>
-<summary><h2>Prompts and answers</h2></summary>
+<summary>Prompts and answers</summary>
 
 - `prompts/collect_prompt.txt`: shared rules, extraction task (record schema, quantity names, field rules) and the full paper text.
 - `prompts/review_prompt.txt`: the same rules and text plus the collected records, asking for a verdict per record.
@@ -174,21 +174,21 @@ In the two collection prompts, rule 6 (two private databases of the authors) is 
 </details>
 
 <details>
-<summary><h2>Example paper</h2></summary>
+<summary>Example paper</summary>
 
 J. Xu, A. Maxwell *et al.*, "The dynamic adsorption affinity of ligands is a surrogate for the passivation of surface defects", *Nature Communications* (2024), https://doi.org/10.1038/s41467-024-46368-8. Open access under CC BY 4.0; the paper text in the prompts comes from its Europe PMC full text.
 
 </details>
 
 <details>
-<summary><h2>Citation</h2></summary>
+<summary>Citation</summary>
 
 `CITATION.cff` gives the citation of this repository and of the paper "A Large Language Model Mined Database of Defect Levels in Semiconductors".
 
 </details>
 
 <details>
-<summary><h2>Licence</h2></summary>
+<summary>Licence</summary>
 
 The code is released under the Apache License 2.0 (`LICENSE`). The records, answers and the paper text in the prompts are released under CC BY 4.0, the licence of the example paper (https://creativecommons.org/licenses/by/4.0/). In the data release, levels from papers are under CC BY 4.0 and levels from published datasets keep the licence of their source (`dataset.license`; the QPOD rows are CC BY-NC 4.0).
 

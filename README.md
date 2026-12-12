@@ -42,8 +42,6 @@ hits[["defect", "charge_transition", "level_ev", "technique", "doi"]]
 
 Set `formula` to `"Si"` or `"CdTe"`, or `method` to `"calculation"`, for other searches. The website runs the same search under Reverse level lookup.
 
-The same search in three panels; click a tab to open one panel on its own.
-
 <p align="center">
 <a href="docs/search_parts/a_search.gif"><b>a Search</b></a> &nbsp;|&nbsp;
 <a href="docs/search_parts/b_levels.gif"><b>b Levels in GaN</b></a> &nbsp;|&nbsp;

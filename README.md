@@ -42,6 +42,16 @@ hits[["defect", "charge_transition", "level_ev", "technique", "doi"]]
 
 Set `formula` to `"Si"` or `"CdTe"`, or `method` to `"calculation"`, for other searches. The website runs the same search under Reverse level lookup.
 
+The same search in three panels; click a tab to open one panel on its own.
+
+<p align="center">
+<a href="docs/search_parts/a_search.gif"><b>a Search</b></a> &nbsp;|&nbsp;
+<a href="docs/search_parts/b_levels.gif"><b>b Levels in GaN</b></a> &nbsp;|&nbsp;
+<a href="docs/search_parts/c_matches.gif"><b>c Matches</b></a>
+</p>
+
+<p align="center"><img src="docs/search.gif" width="900" alt="A search for a trap 0.60 eV below the CBM of GaN"></p>
+
 ## How the levels were mined
 
 This repository also follows one open-access paper through the steps used to build the database. It holds the prompts as they were sent, the answers that came back, the two stored records and the code of the check.
@@ -98,6 +108,7 @@ DefectLevelDB/
 |-- stored_answers/                 the answers that came back
 |-- database_records.json           the two records of this paper in the database
 `-- docs/                           defectleveldb.gif, parts/ (one file per panel), make_animation.py
+                                    search.gif, search_parts/, make_search_animation.py
 ```
 
 <details>

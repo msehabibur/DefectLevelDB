@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml/badge.svg)](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml)
 
-An open database of defect levels in semiconductors: 32,118 levels in 446 semiconductors, read from 1,256 papers, including 1,712 experimental levels. The calculated levels are charge transition levels from first-principles calculations. The experimental levels come from deep-level transient spectroscopy (DLTS), Hall measurements, photoluminescence and other techniques.
+DefectLevelDB is an open database of 32,118 defect levels in 446 semiconductors, collected from 1,256 papers using large language models. It includes calculated charge transition levels and 1,712 experimental levels from deep-level transient spectroscopy (DLTS), Hall measurements, photoluminescence and other methods.
 
 <p align="center">
 <a href="https://defectleveldb.defect-informatics.org/defectleveldb/"><b>Explore the database</b></a> &nbsp;|&nbsp;

@@ -1,4 +1,4 @@
-# DefectLevelDB
+# DefectLevelDB: a database of defect levels in semiconductors
 
 [![tests](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml/badge.svg)](https://github.com/msehabibur/DefectLevelDB/actions/workflows/tests.yml)
 
@@ -49,6 +49,25 @@ Set `formula` to `"Si"` or `"CdTe"`, or `method` to `"calculation"`, for other s
 </p>
 
 <p align="center"><img src="docs/search.gif" width="900" alt="A search for a trap 0.60 eV below the CBM of GaN"></p>
+
+## Semiconductors covered
+
+The twelve semiconductors with the most papers in the release file:
+
+| Semiconductor | Papers | Levels | Experimental levels |
+|---|---|---|---|
+| Si | 160 | 811 | 326 |
+| GaN | 80 | 908 | 51 |
+| SiC | 79 | 1,398 | 182 |
+| GaAs | 77 | 1,152 | 101 |
+| ZnO | 73 | 518 | 64 |
+| Ga<sub>2</sub>O<sub>3</sub> | 63 | 348 | 56 |
+| CdTe | 52 | 2,104 | 81 |
+| C | 48 | 560 | 44 |
+| BN | 37 | 1,570 | 19 |
+| Ge | 35 | 319 | 76 |
+| AlN | 28 | 1,225 | 10 |
+| TiO<sub>2</sub> | 22 | 102 | 11 |
 
 ## How the levels were mined
 

@@ -7,7 +7,8 @@ DefectLevelDB is an open database of 32,118 defect levels in 446 semiconductors,
 <p align="center">
 <a href="https://defectleveldb.defect-informatics.org/defectleveldb/"><b>Explore the database</b></a> &nbsp;|&nbsp;
 <a href="https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0"><b>Download the data</b></a> &nbsp;|&nbsp;
-<a href="https://arxiv.org/abs/2612.14243"><b>Read the paper</b></a>
+<a href="https://arxiv.org/abs/2612.14243"><b>Read the paper</b></a> &nbsp;|&nbsp;
+<a href="https://msehabibur.github.io/DefectLevelDB/"><b>Project page</b></a>
 </p>
 
 Each level is stored with its reference band edge, band gap, method, charge states and the passage of the paper it was read from. The database can be used to
@@ -124,6 +125,7 @@ DefectLevelDB/
 |-- database_records.json           two database records from the example paper
 `-- docs/                           defectleveldb.gif, parts/ (one file per panel), make_animation.py
                                     search.gif, search_parts/, make_search_animation.py
+                                    index.html (project page)
 ```
 
 <details>

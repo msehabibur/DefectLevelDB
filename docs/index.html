@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DefectLevelDB: a database of defect levels in semiconductors</title>
+<meta name="description" content="DefectLevelDB is an open database of 32,118 defect levels in 446 semiconductors, collected from 1,256 papers. It includes calculated charge transition levels and experimental levels from DLTS, Hall measurements and photoluminescence.">
+<link rel="canonical" href="https://msehabibur.github.io/DefectLevelDB/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DefectLevelDB: a database of defect levels in semiconductors">
+<meta property="og:description" content="An open database of 32,118 defect levels in 446 semiconductors, collected from 1,256 papers using large language models.">
+<meta property="og:url" content="https://msehabibur.github.io/DefectLevelDB/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"DefectLevelDB","alternateName":"Database of defect levels in semiconductors","description":"DefectLevelDB is an open database of 32,118 defect levels in 446 semiconductors, collected from 1,256 papers using large language models. It includes calculated charge transition levels and 1,712 experimental levels from deep-level transient spectroscopy (DLTS), Hall measurements, photoluminescence and other methods.","url":"https://msehabibur.github.io/DefectLevelDB/","sameAs":["https://defectleveldb.defect-informatics.org/defectleveldb/","https://github.com/msehabibur/DefectLevelDB"],"keywords":["defect levels","charge transition levels","deep levels","trap levels","point defects","semiconductors","DLTS","density functional theory"],"creator":[{"@type":"Person","name":"Md Habibur Rahman"},{"@type":"Person","name":"Yi Yang"},{"@type":"Person","name":"Arun Mannodi-Kanakkithodi"}],"citation":"Md Habibur Rahman, Yi Yang, Arun Mannodi-Kanakkithodi, A large language model mined database of defect levels in semiconductors, arXiv:2612.14243 (2026)","distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://github.com/msehabibur/DefectLevelDB/releases/download/data-v1.0/defectleveldb_collected_levels.csv"}],"version":"data-v1.0","isAccessibleForFree":true}</script>
+<style>
+:root { --ink: #1a1a1a; --soft: #595959; --line: #dcdcdc; --link: #1f77b4; --tint: #f6f7f9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font-family: "Arial Narrow", Arial, Helvetica, sans-serif; font-size: 19px; line-height: 1.55; }
+main { max-width: 940px; margin: 0 auto; padding: 48px 24px 64px; }
+h1 { font-size: 40px; line-height: 1.2; font-weight: 400; margin: 0 0 14px; text-align: center; }
+h2 { font-size: 27px; font-weight: 400; margin: 46px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+p { margin: 0 0 14px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.authors { text-align: center; font-size: 21px; margin-bottom: 4px; }
+.lead { margin-top: 26px; font-size: 20px; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 26px 0 30px; }
+.links a { border: 1px solid var(--link); border-radius: 6px; padding: 8px 18px; font-size: 19px; }
+.links a:hover { background: var(--link); color: #fff; text-decoration: none; }
+ul { margin: 0 0 14px; padding-left: 26px; }
+pre { background: var(--tint); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-family: Menlo, Consolas, "Courier New", monospace; font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+code { font-family: Menlo, Consolas, "Courier New", monospace; font-size: 0.86em; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.scroll { overflow-x: auto; margin: 0 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 400; color: var(--soft); }
+td.num, th.num { text-align: right; }
+.mono td { font-family: Menlo, Consolas, "Courier New", monospace; font-size: 14px; }
+figure { margin: 18px 0 8px; text-align: center; }
+figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.parts { text-align: center; font-size: 17px; margin: 0 0 6px; }
+.parts a { margin: 0 8px; white-space: nowrap; }
+footer { margin-top: 54px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); font-size: 16px; text-align: center; }
+@media (max-width: 600px) { body { font-size: 17px; } h1 { font-size: 30px; } h2 { font-size: 23px; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>DefectLevelDB: a database of defect levels in semiconductors</h1>
+<p class="authors">Md Habibur Rahman, Yi Yang, Arun Mannodi-Kanakkithodi</p>
+
+<p class="lead">DefectLevelDB is an open database of 32,118 defect levels in 446 semiconductors, collected from 1,256 papers using large language models. It includes calculated charge transition levels and 1,712 experimental levels from deep-level transient spectroscopy (DLTS), Hall measurements, photoluminescence and other methods.</p>
+
+<p class="links">
+<a href="https://defectleveldb.defect-informatics.org/defectleveldb/">Explore the database</a>
+<a href="https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0">Download the data</a>
+<a href="https://arxiv.org/abs/2612.14243">Read the paper</a>
+<a href="https://github.com/msehabibur/DefectLevelDB">Code on GitHub</a>
+</p>
+
+<p>Each level is stored with its reference band edge, band gap, method, charge states and the passage of the paper it was read from. The database can be used to</p>
+<ul>
+<li>find candidate defects for an experimental trap signal,</li>
+<li>compare calculated and experimental levels of the same defect,</li>
+<li>select dopants.</li>
+</ul>
+
+<h2 id="search">Search the levels</h2>
+
+<pre>import pandas as pd
+
+url = "https://github.com/msehabibur/DefectLevelDB/releases/download/data-v1.0/defectleveldb_collected_levels.csv"
+levels = pd.read_csv(url, low_memory=False)
+levels = levels[levels.in_database]
+
+# experimental levels in GaN within 0.05 eV of a trap 0.60 eV below the CBM
+gan = levels[(levels.formula == "GaN") &amp; (levels.method == "experiment") &amp; (levels.reference_edge == "CBM")]
+hits = gan[(gan.level_ev - 0.60).abs() &lt;= 0.05].sort_values("level_ev")
+hits[["defect", "charge_transition", "level_ev", "technique", "doi"]]</pre>
+
+<div class="scroll">
+<table class="mono">
+<thead><tr><th>defect</th><th>charge_transition</th><th>level_ev</th><th>technique</th><th>doi</th></tr></thead>
+<tbody>
+<tr><td>Fe</td><td>unspecified</td><td>0.55</td><td>DLTS</td><td><a href="https://doi.org/10.1002/pssa.202200841">10.1002/pssa.202200841</a></td></tr>
+<tr><td>N_Ga</td><td>unspecified</td><td>0.56</td><td></td><td><a href="https://doi.org/10.1063/1.5109237">10.1063/1.5109237</a></td></tr>
+<tr><td>Fe_Ga</td><td>unspecified</td><td>0.56</td><td>DLTS</td><td><a href="https://doi.org/10.1063/5.0035235">10.1063/5.0035235</a></td></tr>
+<tr><td>N_Ga</td><td>unspecified</td><td>0.60</td><td>DLTS</td><td><a href="https://doi.org/10.12693/aphyspola.112.331">10.12693/aphyspola.112.331</a></td></tr>
+<tr><td>Fe_Ga</td><td>0/-1</td><td>0.60</td><td>DLTS</td><td><a href="https://doi.org/10.1002/pssb.202200545">10.1002/pssb.202200545</a></td></tr>
+<tr><td>N_Ga</td><td>unspecified</td><td>0.60</td><td>DLTS</td><td><a href="https://doi.org/10.1002/pssa.200460438">10.1002/pssa.200460438</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Set <code>formula</code> to <code>"Si"</code> or <code>"CdTe"</code>, or <code>method</code> to <code>"calculation"</code>, for other searches. The <a href="https://defectleveldb.defect-informatics.org/defectleveldb/">website</a> runs the same search under Reverse level lookup.</p>
+
+<figure><img src="search.gif" alt="A search for a trap 0.60 eV below the CBM of GaN"></figure>
+<p class="parts">
+<a href="search_parts/a_search.gif">a Search</a>
+<a href="search_parts/b_levels.gif">b Levels in GaN</a>
+<a href="search_parts/c_matches.gif">c Matches</a>
+</p>
+
+<h2 id="semiconductors">Semiconductors covered</h2>
+
+<p>The twelve semiconductors with the most papers in the release file:</p>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Semiconductor</th><th class="num">Papers</th><th class="num">Levels</th><th class="num">Experimental levels</th></tr></thead>
+<tbody>
+<tr><td>Si</td><td class="num">160</td><td class="num">811</td><td class="num">326</td></tr>
+<tr><td>GaN</td><td class="num">80</td><td class="num">908</td><td class="num">51</td></tr>
+<tr><td>SiC</td><td class="num">79</td><td class="num">1,398</td><td class="num">182</td></tr>
+<tr><td>GaAs</td><td class="num">77</td><td class="num">1,152</td><td class="num">101</td></tr>
+<tr><td>ZnO</td><td class="num">73</td><td class="num">518</td><td class="num">64</td></tr>
+<tr><td>Ga<sub>2</sub>O<sub>3</sub></td><td class="num">63</td><td class="num">348</td><td class="num">56</td></tr>
+<tr><td>CdTe</td><td class="num">52</td><td class="num">2,104</td><td class="num">81</td></tr>
+<tr><td>C</td><td class="num">48</td><td class="num">560</td><td class="num">44</td></tr>
+<tr><td>BN</td><td class="num">37</td><td class="num">1,570</td><td class="num">19</td></tr>
+<tr><td>Ge</td><td class="num">35</td><td class="num">319</td><td class="num">76</td></tr>
+<tr><td>AlN</td><td class="num">28</td><td class="num">1,225</td><td class="num">10</td></tr>
+<tr><td>TiO<sub>2</sub></td><td class="num">22</td><td class="num">102</td><td class="num">11</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="mining">How the levels were mined</h2>
+
+<pre>paper text (Europe PMC full text)
+   |
+   v  collection prompt
+Opus 5 -&gt; one JSON record per defect, charge transition and method
+   |
+   v  review prompt: confirm, dispute or reject each record
+confirmed records
+   |
+   v  check prompt: passages around each quote, no stored values
+GPT Sol 6.1, Opus 5.5, Muse Spark 1.3, Fable 5.2
+   |
+   v  match by energy (0.01 eV), compare defect and charge pair
+a level is removed when 3 or more of the 4 models disagree on one field
+   |
+   v
+DefectLevelDB</pre>
+
+<figure><img src="defectleveldb.gif" alt="The example paper through collection, review and check"></figure>
+<p class="parts">
+<a href="parts/a_paper.gif">a Paper</a>
+<a href="parts/b_collect.gif">b Opus 5 collects</a>
+<a href="parts/c_review.gif">c Opus 5 reviews</a>
+<a href="parts/d_check.gif">d Four models check</a>
+<a href="parts/e_levels.gif">e Stored levels</a>
+<a href="parts/f_database.gif">f Database</a>
+</p>
+
+<p>One open-access paper serves as an example of how the levels were mined. The prompts and model answers are provided in the <a href="https://github.com/msehabibur/DefectLevelDB">GitHub repository</a>. The two stored records and the check code are included.</p>
+
+<h2 id="data">Full dataset</h2>
+
+<p>The release <a href="https://github.com/msehabibur/DefectLevelDB/releases/tag/data-v1.0">data-v1.0</a> holds every level collected from 1,331 papers and 11 published datasets.</p>
+
+<div class="scroll">
+<table>
+<thead><tr><th>File</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>defectleveldb_collected_levels.jsonl.gz</code></td><td>32,731 records: semiconductor, defect, charge transition, energy, reference edge, quantity, method, evidence passage, paper or dataset, <code>in_database</code>, <code>removed_on</code>, <code>copy_of</code>, <code>source_check</code></td></tr>
+<tr><td><code>defectleveldb_collected_levels.csv</code></td><td>The main columns of the same records</td></tr>
+<tr><td><code>defectleveldb_model_checks.jsonl.gz</code></td><td>For each level, the stored value and what GPT Sol 6.1, Opus 5.5, Muse Spark 1.3 and Fable 5.2 read (energy, defect, charge pair, edge, quote), with a verdict per field</td></tr>
+<tr><td><code>defectleveldb_model_checks.csv</code></td><td>The same readings, one row per level</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>32,118 levels have <code>in_database</code> true. The files retain the other 613. For 603, <code>removed_on</code> marks a field disputed by at least three of the four models. For 10 preprint copies, <code>copy_of</code> identifies the journal record.</p>
+
+<h2 id="cite">Citation</h2>
+
+<p>If you use this database, please cite our paper and the paper that reported each level you use.</p>
+
+<p>Md Habibur Rahman, Yi Yang, and Arun Mannodi-Kanakkithodi. A large language model mined database of defect levels in semiconductors. arXiv:2612.14243 (2026). <a href="https://arxiv.org/abs/2612.14243">https://arxiv.org/abs/2612.14243</a></p>
+
+<pre>@article{rahman2026defectleveldb,
+  title   = {A large language model mined database of defect levels in semiconductors},
+  author  = {Rahman, Md Habibur and Yang, Yi and Mannodi-Kanakkithodi, Arun},
+  journal = {arXiv preprint arXiv:2612.14243},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.14243}
+}</pre>
+
+<h2 id="licence">Licence</h2>
+
+<p>The code is released under the Apache License 2.0. In the data release, levels from papers are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and levels from published datasets keep the licence of their source (<code>dataset.license</code>; the QPOD rows are CC BY-NC 4.0).</p>
+
+<footer>
+<a href="https://defectleveldb.defect-informatics.org/defectleveldb/">Database</a> &nbsp;|&nbsp;
+<a href="https://github.com/msehabibur/DefectLevelDB">GitHub</a> &nbsp;|&nbsp;
+<a href="https://arxiv.org/abs/2612.14243">arXiv:2612.14243</a>
+</footer>
+
+</main>
+</body>
+</html>
